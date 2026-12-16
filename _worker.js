@@ -122,180 +122,266 @@ const getLoginHTML = (title) => `
     <!-- 添加网站图标(favicon) -->
     <link rel="icon" href="${typeof LOGO_URL !== 'undefined' ? LOGO_URL : DEFAULT_LOGO}" type="image/png">
     <link rel="shortcut icon" href="${typeof LOGO_URL !== 'undefined' ? LOGO_URL : DEFAULT_LOGO}" type="image/png">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- 添加阿里巴巴iconfont图标库支持 -->
-    <link rel="stylesheet" href="${ICONFONT_CSS}">
-    <!-- 确保图标正确加载 -->
-    <script src="${ICONFONT_JS}"></script>
     <style>
+        :root {
+            --bg: #0e1114;
+            --surface: #15191d;
+            --line: rgba(226, 235, 242, 0.08);
+            --line-strong: rgba(226, 235, 242, 0.16);
+            --text: #e7ebef;
+            --text-2: #9ba6af;
+            --text-3: #7f8a94;
+            --accent: #8fb3f5;
+            --danger: #d97f7f;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body { height: 100%; }
+
         body {
             margin: 0;
-            padding: 0;
-            height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 左侧：产品自带的场景图，压暗成一块有环境的底 */
+        .login-scene {
+            position: relative;
+            overflow: hidden;
+            background-color: #10161a;
+        }
+
+        .login-scene::before {
+            content: '';
+            position: absolute;
+            inset: 0;
             background-image: url('${typeof BACKGROUND_URL !== 'undefined' ? BACKGROUND_URL : DEFAULT_BACKGROUND}');
             background-size: cover;
             background-position: center;
-            background-repeat: no-repeat;
-            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
+            opacity: 0.55;
+            filter: saturate(0.75);
         }
-        
-        /* 登录界面移动端背景图片适配 */
-        @media (max-width: 768px) {
-            body {
-                background-image: url('${typeof MOBILE_BACKGROUND_URL !== 'undefined' && MOBILE_BACKGROUND_URL ? MOBILE_BACKGROUND_URL : (DEFAULT_MOBILE_BACKGROUND ? DEFAULT_MOBILE_BACKGROUND : (typeof BACKGROUND_URL !== 'undefined' ? BACKGROUND_URL : DEFAULT_BACKGROUND))}');
-                background-attachment: scroll;
-                background-position: center;
-            }
-        }
-        
-        body::before {
+
+        .login-scene::after {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.4); /* 这里调整登录界面背景图的黑色蒙版不透明度 */
-            z-index: 1;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(14, 17, 20, 0.25) 0%, rgba(14, 17, 20, 0.55) 62%, rgba(14, 17, 20, 0.96) 100%);
         }
-        
-        .github-corner {
-            position: fixed;
-            top: 0;
-            right: 0;
-            width: 0;
-            height: 0;
-            border-style: solid;
-            border-width: 0 100px 100px 0;
-            border-color: transparent rgba(53, 83, 248, 0.9) transparent transparent;
-            color: white;
-            text-decoration: none;
-            z-index: 1000;
-            transition: all 0.3s ease;
-            overflow: visible; /* 确保图标不会被裁剪 */
-        }
-        .github-corner:hover {
-            border-color: transparent rgba(99, 122, 250, 0.8) transparent transparent;
-        }
-        .github-corner i {
+
+        .login-scene-note {
             position: absolute;
-            top: 18px;
-            right: -82.5px;
-            font-size: 40px;
-            transform: rotate(45deg); /* 顺时针旋转45度 */
-            line-height: 1;
-            display: inline-block; /* 确保图标有确定的尺寸 */
-            width: 40px; /* 设置宽度与字体大小相同 */
-            height: 40px; /* 设置高度与字体大小相同 */
-            text-align: center; /* 文本居中 */
+            left: 48px;
+            bottom: 48px;
+            z-index: 1;
+            max-width: 320px;
         }
-        .login-container {
-            background-color: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border-radius: 16px;
-            padding: 35px;
-            width: 90%;
-            max-width: 400px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            position: relative;
-            z-index: 10;
+
+        .login-scene-note strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
         }
-        .login-title {
-            text-align: center;
-            color: #ffffff;
-            margin-bottom: 25px;
-            font-weight: 600;
+
+        .login-scene-note span {
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-2);
+        }
+
+        .login-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px;
+            background-color: var(--bg);
+        }
+
+        .login-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-2);
+        }
+
+        .login-brand img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .login-form-wrap {
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+            padding: 24px 0;
+        }
+
+        .login-form-wrap h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--text);
+        }
+
+        .login-form-wrap p {
+            margin: 0 0 28px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-3);
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: var(--text-2);
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 11px 12px;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--text);
+            background-color: var(--surface);
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .login-input::placeholder {
+            color: var(--text-3);
+        }
+
+        .login-input:focus {
+            border-color: rgba(143, 179, 245, 0.55);
+            box-shadow: 0 0 0 3px rgba(143, 179, 245, 0.12);
+        }
+
+        .login-button {
+            width: 100%;
+            margin-top: 14px;
+            padding: 11px 16px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            color: #10151a;
+            background-color: #e7ebef;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .login-button:hover {
+            background-color: #f7f9fa;
+        }
+
+        .login-button:focus-visible {
+            outline: 2px solid rgba(143, 179, 245, 0.65);
+            outline-offset: 2px;
+        }
+
+        .login-button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .error-message {
+            display: none;
+            margin-top: 12px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--danger);
+        }
+
+        .login-foot {
             display: flex;
             align-items: center;
-            justify-content: center; /* 保持居中 */
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-            margin-left: 0; /* 保留无左边距 */
-            margin-right: auto;
-            width: 100%;
-            padding-left: 0; /* 完全移除左内边距 */
-            margin-right: 8px; /* 添加右边距以平衡 */
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-3);
         }
-        .login-logo {
-            height: 64px;
-            width: 64px;
-            margin-right: 0px; /* 控制logo和标题文字之间的间距 */
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-            vertical-align: middle;
+
+        .login-foot a {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-3);
+            text-decoration: none;
+            transition: color 0.15s ease;
         }
-        .form-control {
-            background-color: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 14px;
-            height: auto;
-            color: #fff;
-            font-size: 1.05rem;
-            border-radius: 10px;
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            transition: all 0.3s ease;
+
+        .login-foot a:hover {
+            color: var(--text-2);
         }
-        .form-control::placeholder {
-            color: rgba(255, 255, 255, 0.8);
-        }
-        .form-control:focus {
-            background-color: rgba(255, 255, 255, 0.25);
-            border-color: rgba(255, 255, 255, 0.5);
-            box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.2);
-            color: #fff;
-        }
-        .btn-login {
-            background-color: rgba(53, 83, 248, 0.9); // 登录按钮的颜色
-            border: none;
-            color: white;
-            padding: 12px;
-            width: 100%;
-            font-weight: 500;
-            font-size: 1.05rem;
-            border-radius: 10px;
-            margin-top: 10px;
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-        }
-        .btn-login:hover {
-            background-color: rgba(99, 122, 250, 0.8);  // 登录按钮的悬停颜色
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
-        }
-        .error-message {
-            color: #ffcccc;
-            margin-top: 15px;
-            text-align: center;
-            display: none;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+
+        @media (max-width: 860px) {
+            body {
+                grid-template-columns: 1fr;
+                grid-template-rows: 160px 1fr;
+                min-height: 100vh;
+                height: auto;
+            }
+
+            .login-scene-note {
+                display: none;
+            }
+
+            .login-scene::after {
+                background: linear-gradient(180deg, rgba(14, 17, 20, 0.2) 0%, rgba(14, 17, 20, 0.9) 100%);
+            }
+
+            .login-panel {
+                padding: 32px 24px 40px;
+                gap: 32px;
+            }
+
+            .login-form-wrap {
+                max-width: 360px;
+            }
         }
     </style>
 </head>
 <body>
-    <a href="https://github.com/kamanfaiz/CF-Domain-Autocheck" target="_blank" class="github-corner" title="GitHub Repository">
-        <i class="iconfont icon-github1"></i>
-    </a>
-    <div class="login-container">
-        <div style="display: flex; flex-direction: column; align-items: center; width: 100%;">
-            <h2 class="login-title">
-                <img src="${typeof LOGO_URL !== 'undefined' ? LOGO_URL : DEFAULT_LOGO}" alt="Logo" class="login-logo">
-                <span>${title}</span>
-            </h2>
-            <form id="loginForm" style="width: 100%;">
-                <div class="mb-3">
-                    <input type="password" class="form-control" id="password" placeholder="请输入访问密码" required>
-                </div>
-                <button type="submit" class="btn btn-login"><i class="iconfont icon-mima" style="margin-right: 5px;"></i>登录</button>
+    <div class="login-scene">
+        <div class="login-scene-note">
+            <strong>到期前有邮件提醒</strong>
+            <span>记录注册商、续期周期与到期日期，每周检查一次到期状态。</span>
+        </div>
+    </div>
+    <div class="login-panel">
+        <div class="login-brand">
+            <img src="${typeof LOGO_URL !== 'undefined' ? LOGO_URL : DEFAULT_LOGO}" alt="">
+            <span>${title}</span>
+        </div>
+        <div class="login-form-wrap">
+            <h1>登录</h1>
+            <p>输入访问密码查看域名列表</p>
+            <form id="loginForm">
+                <label class="field-label" for="password">访问密码</label>
+                <input type="password" class="login-input" id="password" autocomplete="current-password" required>
+                <button type="submit" class="login-button">登录</button>
                 <div id="errorMessage" class="error-message">密码错误，请重试</div>
             </form>
+        </div>
+        <div class="login-foot">
+            <a href="https://github.com/kamanfaiz/CF-Domain-Autocheck" target="_blank" rel="noopener">GitHub</a>
+            <span>·</span>
+            <a href="https://blog.faiz.hidns.co/" target="_blank" rel="noopener">Faiz 博客</a>
         </div>
     </div>
     
@@ -333,7 +419,7 @@ const getLoginHTML = (title) => `
 // 主界面模板
 const getHTMLContent = (title) => `
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -354,1477 +440,1257 @@ const getHTMLContent = (title) => `
         }
     </script>
     <style>
+        /* ============================================================
+           设计变量：石墨底 + 单一冷蓝强调色，语义色只用于状态
+           ============================================================ */
         :root {
-            --primary-color: #4e54c8;
-            --secondary-color: #6c757d;
-            --success-color:rgb(0, 255, 60);
-            --danger-color:rgb(255, 0, 25);
-            --warning-color:rgb(255, 230, 0);
-            --info-color: #17a2b8;
-            --light-color: #f8f9fa;
-            --dark-color: #343a40;
-            --domain-note-spacing: 2px; /* 域名和备注标签之间的间距 */
-            --domain-line-height: 1.15; /* 域名换行后的行高 */
+            --bg: #0e1114;
+            --surface: #15191d;
+            --surface-2: #1b2025;
+            --surface-3: #232a30;
+            --line: rgba(226, 235, 242, 0.07);
+            --line-strong: rgba(226, 235, 242, 0.14);
+            --text: #e7ebef;
+            --text-2: #9ba6af;
+            --text-3: #7f8a94;
+            --accent: #8fb3f5;
+            --accent-ink: #5b84d6;
+            --safe: #79b98a;
+            --warn: #dca45e;
+            --danger: #d97f7f;
+            --radius: 14px;
+            --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+            /* 兼容旧模板变量 */
+            --primary-color: #8fb3f5;
+            --secondary-color: #9ba6af;
+            --success-color: #79b98a;
+            --danger-color: #d97f7f;
+            --warning-color: #dca45e;
+            --info-color: #8fb3f5;
+            --light-color: #e7ebef;
+            --dark-color: #0e1114;
+            --domain-note-spacing: 6px;
+            --domain-line-height: 1.35;
         }
-        
+
+        [data-bs-theme="dark"] {
+            --bs-body-bg: var(--bg);
+            --bs-body-color: var(--text);
+            --bs-border-color: var(--line-strong);
+            --bs-secondary-color: var(--text-3);
+            --bs-emphasis-color: var(--text);
+            --bs-tertiary-bg: var(--surface-2);
+            --bs-border-radius: 8px;
+            --bs-border-radius-sm: 6px;
+            --bs-border-radius-lg: 12px;
+            --bs-link-color: var(--accent);
+            --bs-link-hover-color: #b7cdf8;
+        }
+
+        html {
+            background-color: var(--bg);
+        }
+
         body {
-            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: transparent;
+            color: var(--text);
+            padding-top: 0;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            font-size: 14px;
+        }
+
+        /* 用户自定义背景：只作为一层很淡的环境纹理，不参与阅读 */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
             background-image: url('${typeof BACKGROUND_URL !== 'undefined' ? BACKGROUND_URL : DEFAULT_BACKGROUND}');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            background-attachment: fixed;
-            padding-top: 20px;
-            position: relative;
-            min-height: 100vh;
+            opacity: 0.07;
+            filter: saturate(0.5);
+            pointer-events: none;
         }
-        
-        /* 移动端背景图片优化 */
+
         @media (max-width: 768px) {
-            body {
-                background-attachment: scroll;
-                background-size: cover;
+            body::before {
+                background-image: url('${typeof MOBILE_BACKGROUND_URL !== 'undefined' && MOBILE_BACKGROUND_URL ? MOBILE_BACKGROUND_URL : (DEFAULT_MOBILE_BACKGROUND ? DEFAULT_MOBILE_BACKGROUND : (typeof BACKGROUND_URL !== 'undefined' ? BACKGROUND_URL : DEFAULT_BACKGROUND))}');
                 background-position: center top;
-                min-height: 100vh;
-                /* 移动端使用专门的背景图片，如果没有则回退到桌面端背景图片 */
-                background-image: url('${typeof MOBILE_BACKGROUND_URL !== 'undefined' && MOBILE_BACKGROUND_URL ? MOBILE_BACKGROUND_URL : (DEFAULT_MOBILE_BACKGROUND ? DEFAULT_MOBILE_BACKGROUND : (typeof BACKGROUND_URL !== 'undefined' ? BACKGROUND_URL : DEFAULT_BACKGROUND))}');
-            }
-            
-            /* 使用伪元素固定背景，避免缩放问题 */
-            body::after {
-                content: '';
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100vh;
-                background-image: url('${typeof MOBILE_BACKGROUND_URL !== 'undefined' && MOBILE_BACKGROUND_URL ? MOBILE_BACKGROUND_URL : (DEFAULT_MOBILE_BACKGROUND ? DEFAULT_MOBILE_BACKGROUND : (typeof BACKGROUND_URL !== 'undefined' ? BACKGROUND_URL : DEFAULT_BACKGROUND))}');
-                background-size: cover;
-                background-position: center;
-                background-repeat: no-repeat;
-                z-index: -2;
-                pointer-events: none;
             }
         }
-        
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.55); /* 这里调整登录后界面背景图的黑色蒙版不透明度 */
-            z-index: -1;
+
+        ::selection {
+            background: rgba(143, 179, 245, 0.3);
         }
-        
+
+        /* ============================================================
+           页面骨架
+           ============================================================ */
+        .container {
+            width: 100%;
+            max-width: 1240px;
+            padding: 0 24px;
+            margin: 0 auto 56px;
+        }
+
         .navbar {
-            background-color: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            margin-bottom: 24px;
-            padding: 14px 20px;
-            border-radius: 16px;
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
-            position: relative;
-            z-index: 2;
+            gap: 16px;
+            padding: 20px 0;
+            margin-bottom: 0;
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid var(--line);
+            border-radius: 0;
+            box-shadow: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
         }
-        
+
         .navbar-brand {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            font-weight: 600;
-            color: #ffffff;
-            font-size: 1.7rem;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-            gap: 2px; /* 使用gap属性统一控制子元素之间的间距 */
+            gap: 12px;
+            margin: 0;
+            font-size: 17px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            color: var(--text);
+            text-shadow: none;
         }
-        
-        .navbar-brand i {
-            font-size: 1.8rem;
-            color: white;
-            margin: 0; /* 移除所有margin */
+
+        .navbar-brand > i,
+        .navbar-brand > span[style] {
+            display: none;
         }
-        
+
         .logo-link {
-            display: flex;
-            align-items: center;
-            margin-right: 0px;
+            display: inline-flex;
             text-decoration: none;
         }
-        
+
         .logo-img {
-            height: 64px;
-            width: 64px;
+            width: 30px;
+            height: 30px;
             object-fit: contain;
-            transition: transform 0.3s ease;
+            border-radius: 8px;
+            transition: none;
         }
-        
+
         .logo-img:hover {
-            transform: scale(1.1);
-            cursor: pointer;
-            filter: brightness(1.2);
+            transform: none;
+            filter: none;
         }
-        
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-        
-        .logo-img.refreshing {
-            animation: pulse 0.8s ease-in-out;
-        }
-        
+
         .navbar-actions {
-            margin-left: auto;
             display: flex;
             align-items: center;
+            gap: 8px;
+            margin-left: auto;
         }
-        
-        .btn-logout {
-            margin-left: 10px;
+
+        /* ============================================================
+           按钮：一种安静的控制条样式，主操作使用浅色实底
+           ============================================================ */
+        .btn {
+            --bs-btn-focus-box-shadow: 0 0 0 3px rgba(143, 179, 245, 0.25);
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .btn-action,
+        .navbar-actions .btn,
+        .domain-actions .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.2;
+            border: 1px solid transparent;
+            box-shadow: none;
+            text-shadow: none;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-primary {
+            background-color: #e7ebef;
+            border-color: #e7ebef;
+            color: #10151a;
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus-visible {
+            background-color: #f7f9fa;
+            border-color: #f7f9fa;
+            color: #10151a;
+        }
+
+        .btn-secondary,
+        .btn-outline-light,
+        .btn-outline-info,
+        .btn-outline-primary,
+        .btn-outline-secondary {
+            background-color: var(--surface-2);
+            border-color: var(--line-strong);
+            color: var(--text-2);
+        }
+
+        .btn-secondary:hover,
+        .btn-outline-light:hover,
+        .btn-outline-info:hover,
+        .btn-outline-primary:hover,
+        .btn-outline-secondary:hover {
+            background-color: var(--surface-3);
+            border-color: var(--line-strong);
+            color: var(--text);
+        }
+
+        .btn-success,
+        .btn-info,
+        .btn-warning {
+            background-color: var(--surface-2);
+            border-color: var(--line-strong);
+            color: var(--text-2);
+        }
+
+        .btn-success:hover,
+        .btn-info:hover,
+        .btn-warning:hover {
+            background-color: var(--surface-3);
+            border-color: var(--line-strong);
+            color: var(--text);
+        }
+
+        .btn-danger {
             background-color: transparent;
-            border: 1px solid #dc3545;
-            color: #dc3545;
-            padding: 5px 15px;
-            border-radius: 5px;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: all 0.2s;
+            border-color: rgba(217, 127, 127, 0.3);
+            color: var(--danger);
         }
-        
-        .btn-logout:hover {
-            background-color: #dc3545;
-            color: white;
+
+        .btn-danger:hover,
+        .btn-danger:focus-visible {
+            background-color: rgba(217, 127, 127, 0.1);
+            border-color: rgba(217, 127, 127, 0.45);
+            color: var(--danger);
         }
-        
-        .container {
-            max-width: 1200px;
-            position: relative;
-            z-index: 1;
+
+        .btn-link {
+            color: var(--text-3);
+            text-decoration: none;
         }
-        
+
+        .btn-link:hover {
+            color: var(--text);
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid rgba(143, 179, 245, 0.65);
+            outline-offset: 2px;
+            box-shadow: none;
+        }
+
+        .btn:disabled,
+        .btn.disabled {
+            opacity: 0.4;
+        }
+
+        .iconfont {
+            font-size: 14px;
+            line-height: 1;
+            vertical-align: middle;
+            margin-right: 0;
+        }
+
+        .iconfont-lg {
+            font-size: 16px;
+        }
+
+        /* ============================================================
+           页面标题与工具条
+           ============================================================ */
         .page-header {
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            padding: 12px 20px;
-            background-color: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-            position: relative;
-            z-index: 2;
+            gap: 16px;
+            padding: 22px 0 16px;
+            margin-bottom: 4px;
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid var(--line);
+            border-radius: 0;
+            box-shadow: none;
+            backdrop-filter: none;
         }
-        
+
         .page-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: #ffffff;
-            margin: 0;
             display: flex;
-            align-items: center;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            align-items: baseline;
+            gap: 10px;
+            margin: 0;
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--text);
+            text-shadow: none;
         }
-        
-        .page-title i {
-            margin-right: 8px;
-            font-size: 1.2rem;
+
+        .page-title > i {
+            display: none;
         }
-        
+
+        .page-title .count-badge {
+            font-family: var(--mono);
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--text-3);
+            background: transparent;
+            border: 0;
+            padding: 0;
+            margin: 0;
+        }
+
         .btn-action-group {
             display: flex;
-            flex-direction: row;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             margin-left: auto;
         }
-        
-        .btn-primary {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
+
+        .btn-group {
+            display: inline-flex;
+            padding: 2px;
+            gap: 2px;
+            background-color: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 9px;
         }
-        
-        .btn-primary:hover {
-            background-color: #3f44ae;
-            border-color: #3f44ae;
+
+        .btn-group > .btn {
+            border: 0;
+            border-radius: 7px;
+            padding: 5px 10px;
+            background-color: transparent;
+            color: var(--text-3);
+            font-size: 12px;
         }
-        
-        .card {
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-            margin-bottom: 8px; /* 进一步减小卡片间的垂直间距 */
-            transition: all 0.3s;
-            overflow: hidden !important; /* 确保内容不会溢出 */
-            position: relative;
-            z-index: 1; /* 设置卡片的基础z-index */
-            width: 100%;
-            background-color: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
+
+        .btn-group > .btn:hover {
+            background-color: var(--surface-3);
+            color: var(--text-2);
         }
-        
-        /* ===== 卡片头部样式 - 开始 ===== */
-        /* 卡片头部容器 */
-        .card-header {
-            background-color: rgba(255, 255, 255, 0.1);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-            padding: 15px 0; /* 移除左右内边距，改为在各元素上单独控制 */
-            padding-top: 12px;
-            padding-bottom: 12px;
-            position: relative;
+
+        .view-option {
+            background-color: transparent !important;
+            color: var(--text-3) !important;
+        }
+
+        .view-option.btn-info {
+            background-color: var(--surface-3) !important;
+            color: var(--text) !important;
+        }
+
+        .add-domain-btn,
+        .category-manage-btn,
+        .sort-btn {
+            background-color: var(--surface-2);
+            border-color: var(--line-strong);
+            color: var(--text-2);
+        }
+
+        .add-domain-btn {
+            background-color: #e7ebef;
+            border-color: #e7ebef;
+            color: #10151a;
+        }
+
+        .add-domain-btn:hover,
+        .add-domain-btn:focus-visible {
+            background-color: #f7f9fa;
+            border-color: #f7f9fa;
+            color: #10151a;
+        }
+
+        .category-manage-btn:hover,
+        .sort-btn:hover {
+            background-color: var(--surface-3);
+            color: var(--text);
+        }
+
+        /* ============================================================
+           分类分组
+           ============================================================ */
+        .domain-group-container {
+            margin-bottom: 8px;
+        }
+
+        .category-header {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            overflow: hidden; /* 防止内容溢出 */
-            border-top-left-radius: 16px;
-            border-top-right-radius: 16px;
-            gap: 0; /* 移除间距，改为在各元素上单独控制 */
-            min-height: 84px; /* 最小高度 */
-            height: auto; /* 自动调整高度以适应内容 */
-            max-height: 140px; /* 最大高度限制 */
-            box-sizing: border-box; /* 确保padding不会增加元素高度 */
+            gap: 10px;
+            padding: 0;
+            margin: 28px 2px 10px;
+            min-width: 0;
         }
-        
-        /* 状态指示圆点 */
-        .status-dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-right: 10px; /* 与域名文字的间距 */
-            margin-left: 20px; /* 与卡片左边的间距 */
-            vertical-align: middle;
-            flex-shrink: 0;
+
+        .category-title {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            width: 100%;
+            margin: 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-2);
+            text-shadow: none;
         }
-        
-        .status-dot.expired {
-            background-color: var(--danger-color);
-            box-shadow: 0 0 5px var(--danger-color);
+
+        .category-title::after {
+            content: '';
+            flex: 1 1 auto;
+            height: 1px;
+            margin-left: 4px;
+            background-color: var(--line);
+            transform: translateY(-3px);
         }
-        
-        .status-dot.warning {
-            background-color: var(--warning-color);
-            box-shadow: 0 0 5px var(--warning-color);
+
+        .category-title .count-badge {
+            margin-left: 0;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text-3);
         }
-        
-        .status-dot.safe {
-            background-color: var(--success-color);
-            box-shadow: 0 0 5px var(--success-color);
+
+        /* ============================================================
+           域名卡片
+           ============================================================ */
+        .domain-column {
+            display: flex;
+            flex-direction: column;
         }
-        
-        /* 域名标题区域 */
+
+        .px-1-5 {
+            padding-left: 0.5rem !important;
+            padding-right: 0.5rem !important;
+        }
+
+        .domain-card {
+            position: relative;
+            width: 100%;
+            margin-bottom: 16px;
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: none;
+            overflow: hidden;
+            transition: border-color 0.15s ease;
+        }
+
+        .domain-card:hover {
+            transform: none;
+            border-color: var(--line-strong);
+            box-shadow: none;
+        }
+
+        .domain-card .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            min-height: 0;
+            max-height: none;
+            padding: 16px 16px 0;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            overflow: visible;
+        }
+
         .domain-header {
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            flex: 1;
-            min-width: 0; /* 解决flex子项目溢出问题 */
-            max-width: calc(100% - 2px); /* 限制最大宽度，为右侧状态标签留出空间 */
-            overflow: hidden; /* 确保内容不会溢出 */
-            padding-left: 5px; /* 与小圆点的间距 */
-            padding-right: 2px; /* 与右侧状态标签的间距 */
-            transition: all 0.3s ease; /* 添加过渡效果 */
-            min-height: 60px; /* 最小高度，可根据内容自动增加 */
-            height: auto; /* 自动调整高度以适应内容 */
-            max-height: 120px; /* 设置最大高度限制 */
-        }
-        
-        .domain-header h5 {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis; /* 添加省略号 */
-            color: #ffffff;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-            font-size: 1.25rem; /* 设置域名字体大小 */
-            font-weight: 600; /* 加粗字体 */
-            transition: white-space 0.3s ease; /* 添加过渡效果 */
-            margin: 0; /* 重置所有margin */
-            line-height: 1.5;
-        }
-        
-        /* 展开状态下的域名显示 */
-        .domain-card.expanded .domain-header h5 {
-            white-space: normal; /* 允许换行 */
-            word-wrap: break-word; /* 确保长单词也能换行 */
-            word-break: break-all; /* 在任何字符间换行 */
-        }
-        
-        /* 域名容器样式 */
-        .domain-name-container {
-            display: flex;
-            flex-direction: column;
-        }
-        
-        /* 域名标题样式 */
-        .domain-title {
-            display: inline-block;
-            margin-bottom: 0; /* 确保没有额外的底部边距 */
-        }
-        
-        /* 备注标签样式 */
-        .domain-header .domain-meta {
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.8);
-            line-height: 1.2;
-        }
-        
-        /* 展开状态下的域名显示 */
-        .domain-card.expanded .domain-title {
-            display: block; /* 确保域名可以正常换行 */
-        }
-        
-        /* 域名文字样式 */
-        .domain-text {
-            display: inline;
-        }
-        
-        /* 展开状态下域名文字样式 */
-        .domain-card.expanded .domain-title .domain-text {
-            display: inline-block;
-            line-height: var(--domain-line-height); /* 控制行高，即行间距 */
-        }
-        
-        /* 确保展开状态下域名文字能够正确换行 */
-        .domain-card.expanded .domain-title {
-            word-break: break-all;
-            word-wrap: break-word;
-        }
-        
-        /* 间隔元素样式 */
-        .spacer {
-            display: block;
-            width: 100%;
-            /* 高度由内联样式通过CSS变量控制 */
-            flex-shrink: 0; /* 防止被压缩 */
-        }
-        
-        /* 自定义备注样式 - 多种颜色标签风格 */
-        .domain-meta .text-info, .domain-meta [class*="tag-"], .note-preview {
-            background-color: #3B82F6; /* 默认蓝色 */
-            color: white !important;
-            font-weight: 500;
-            padding: 3px 12px;
-            border-radius: 16px;
-            display: inline-block;
-            font-size: 0.8rem;
-            box-shadow: 0 1px 3px rgba(59, 130, 246, 0.3);
-            letter-spacing: 0.2px;
-        }
-        
-        /* 自定义备注颜色类 - 只修改颜色，保留原有样式 */
-        .text-info.tag-blue { background-color: #3B82F6 !important; box-shadow: 0 1px 3px rgba(59, 130, 246, 0.3) !important; }
-        .text-info.tag-green { background-color: #10B981 !important; box-shadow: 0 1px 3px rgba(16, 185, 129, 0.3) !important; }
-        .text-info.tag-red { background-color: #EF4444 !important; box-shadow: 0 1px 3px rgba(239, 68, 68, 0.3) !important; }
-        .text-info.tag-yellow { background-color: #F59E0B !important; box-shadow: 0 1px 3px rgba(245, 158, 11, 0.3) !important; }
-        .text-info.tag-purple { background-color: #8B5CF6 !important; box-shadow: 0 1px 3px rgba(139, 92, 246, 0.3) !important; }
-        .text-info.tag-pink { background-color: #EC4899 !important; box-shadow: 0 1px 3px rgba(236, 72, 153, 0.3) !important; }
-        .text-info.tag-indigo { background-color: #6366F1 !important; box-shadow: 0 1px 3px rgba(99, 102, 241, 0.3) !important; }
-        .text-info.tag-gray { background-color: #6B7280 !important; box-shadow: 0 1px 3px rgba(107, 114, 128, 0.3) !important; }
-        
-        /* 分类容器样式 */
-        .domain-group-container {
-            margin-bottom: 4px; /* 分类之间的间距 */
-        }
-        
-        /* 主容器底部间距统一 */
-        .container {
-            margin-bottom: 60px; /* 统一设置与页脚的间距 */
-        }
-        
-        /* 空状态容器间距 - 桌面端 */
-        .empty-state-container {
-            margin-top: 2px !important; /* 与分类标题和卡片的间距保持一致 */
-            margin-bottom: 0 !important; /* 确保空状态容器底部间距与其他状态一致 */
-        }
-        
-        /* 确保分类标题与卡片左对齐 */
-        .col-12.px-1-5 {
-            padding-left: 0.375rem !important; /* 与卡片列相同的左内边距 */
-        }
-        
-        /* 分类标题样式 */
-        .category-header {
-            padding: 8px 0; /* 移除左右内边距 */
-            margin-bottom: 2px; /* 分类标题和卡片的间距 */
-            margin-left: 10px; /* 增加左边距，使文字与卡片对齐 */
-            display: block; /* 改为块级元素，确保宽度占满 */
-            min-width: 120px;
-        }
-        
-        .category-title {
-            margin: 0;
+            gap: 6px;
+            flex: 1 1 auto;
+            min-width: 0;
+            min-height: 0;
+            max-height: none;
             padding: 0;
-            color: white;
-            font-size: 1.3rem;
-            font-weight: 600;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-            display: flex;
-            align-items: center;
         }
 
-        /* 毛玻璃风格的统计徽章 */
-        .count-badge {
-            background: rgba(255, 255, 255, 0.15);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(10px);
-            color: rgba(255, 255, 255, 0.9);
-            padding: 0.25rem 0.5rem;
-            border-radius: 0.375rem;
-            font-size: 0.875rem;
+        .domain-title {
+            margin: 0;
+            font-size: 15px;
             font-weight: 500;
-            margin-left: 0.5rem;
+            line-height: 1.35;
+            color: var(--text);
+            letter-spacing: 0.005em;
+            text-shadow: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        
-        /* 状态区域 */
-.domain-status {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-shrink: 0; /* 防止被压缩 */
-    min-width: 100px; /* 增加最小宽度，确保状态标签有足够空间 */
-    padding-right: 20px; /* 下拉按钮与卡片右边的间距 */
-    margin-left: 10px; /* 与域名区域的间距 */
-}
-        
-        .domain-status .badge {
-            margin-right: 10px; /* 与下拉箭头的间距 */
-            white-space: nowrap; /* 确保标签文本不换行 */
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-weight: 500;
-            color: white;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+
+        .domain-card.expanded .domain-title {
+            white-space: normal;
+            word-break: break-all;
         }
-        
-        .badge .iconfont {
-            margin-right: 3px;
-            font-size: 0.9rem;
-            vertical-align: middle;
-            color: white;
+
+        .domain-text {
+            display: inline;
+            line-height: inherit;
         }
-        
-        /* 下拉按钮 */
-        .toggle-details {
+
+        .domain-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 100%;
+            font-size: 11px;
+            color: var(--text-3);
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .domain-note i {
+            display: block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex: none;
+        }
+
+        .domain-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: none;
+            min-width: 0;
             padding: 0;
-            margin-left: 0; /* 与状态标签的间距 */
-            color: white;
-            background: none;
-            border: none;
-            box-shadow: none;
-            position: relative;
+            margin-left: auto;
+        }
+
+        .status-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 400;
+            white-space: nowrap;
+        }
+
+        .status-label::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+
+        .status-label.safe { color: var(--safe); }
+        .status-label.warning { color: var(--warn); }
+        .status-label.expired { color: var(--danger); }
+
+        .toggle-details {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             width: 24px;
             height: 24px;
+            padding: 0;
+            margin: 0;
+            background: none;
+            border: 0;
+            color: var(--text-3);
+            text-decoration: none !important;
+            box-shadow: none;
+        }
+
+        .toggle-details:hover {
+            color: var(--text);
+        }
+
+        .toggle-icon-container {
             display: flex;
             align-items: center;
             justify-content: center;
-            line-height: 1;
-            text-decoration: none !important;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-        
-        .toggle-details:hover {
-            color: rgba(255, 255, 255, 0.8);
-        }
-        
-        /* 图标容器 */
-        .toggle-icon-container {
-            position: relative;
             width: 16px;
             height: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden; /* 防止内容溢出 */
-            line-height: 1;
         }
-        
-        /* 箭头图标 */
+
         .toggle-icon {
-            font-size: 16px;
-            transition: transform 0.3s ease;
-            margin-right: 0 !important; /* 覆盖默认的margin-right */
             display: block;
+            font-size: 12px;
             line-height: 1;
+            margin: 0 !important;
+            transition: transform 0.18s ease;
         }
-        /* ===== 卡片头部样式 - 结束 ===== */
-        
-        .card-body .d-flex {
-            margin-right: 0;
-            padding-right: 0;
+
+        .toggle-details:not(.collapsed) .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .domain-card .card-body {
+            padding: 12px 16px 14px;
+            color: var(--text-2);
             overflow: visible !important;
         }
-        
-        /* 移除单独的百分比值样式，改为直接在SVG中使用text元素 */
-        
-        .card-header,
-        .card-body {
-            padding-left: 0; /* 移除左内边距 */
-            padding-right: 0; /* 移除右内边距 */
-            position: relative;
-        }
-        
-        /* 卡片头部相关样式已移至上方统一管理区域 */
-        
-        /* 骨架屏样式 */
-        .skeleton-card {
-            background-color: rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            animation: skeleton-pulse 1.5s infinite ease-in-out;
-        }
-        
-        .skeleton-header {
-            background-color: rgba(255, 255, 255, 0.15);
-            padding: 16px;
-            border-top-left-radius: 12px;
-            border-top-right-radius: 12px;
-        }
-        
-        .skeleton-text-lg {
-            height: 24px;
-            background-color: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
-            margin-bottom: 8px;
-            width: 70%;
-        }
-        
-        .skeleton-text-sm {
-            height: 16px;
-            background-color: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
-            width: 50%;
-        }
-        
-        .skeleton-text {
-            height: 16px;
-            background-color: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
-            margin-bottom: 8px;
-            width: 90%;
-        }
-        
-        .skeleton-progress {
-            height: 24px;
-            background-color: rgba(255, 255, 255, 0.2);
-            border-radius: 12px;
-            margin-top: 16px;
-        }
-        
-        @keyframes skeleton-pulse {
-            0% {
-                opacity: 0.6;
-            }
-            50% {
-                opacity: 0.8;
-            }
-            100% {
-                opacity: 0.6;
-            }
-        }
-        
-        /* 自定义测试成功消息的颜色 */
-        .mail-test-success {
-            color:rgb(19, 221, 144) !important; /* 紫色 */
-            font-weight: 500;
-        }
-        
-        /* 状态区域样式已移至上方统一管理区域 */
-        
-        .progress-circle-container {
-            display: flex;
-            justify-content: flex-end;
-            align-items: flex-start; /* 改为顶部对齐，确保右上角固定 */
-            padding-right: 10px;
-            padding-top: 5px; /* 添加顶部间距保持位置 */
-            box-sizing: border-box;
-            overflow: visible;
-            position: absolute;
-            right: 0;
-            top: 0; /* 改为顶部对齐 */
-            transform: none; /* 移除垂直居中变换 */
-            z-index: 10; /* 提高z-index值确保在文本上方 */
-            min-width: 90px; /* 再次增加最小宽度适应更大的圆圈 */
-        }
-        
-        .progress-circle {
-            position: relative;
-            width: 85px; /* 再次增加宽度 */
-            height: 85px; /* 再次增加高度 */
-            margin: 0;
-            box-sizing: border-box;
-            overflow: visible;
-            z-index: 6; /* 降低z-index值 */
-        }
-        
-        .progress-circle-bg {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            border: 6px solid #f5f5f5;
-            box-sizing: border-box;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 7; /* 降低z-index值 */
-        }
-        
-        .progress-circle-value {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 0.95rem;
-            font-weight: bold;
-        }
-        
-        .progress-ring {
-            position: relative;
-            transform: rotate(-90deg); /* 从12点钟方向开始 */
-            z-index: 8; /* 降低z-index值 */
-        }
-        
-        /* 添加样式使SVG中的文本不旋转 */
-        .progress-ring text {
-            transform: rotate(90deg); /* 抵消父元素的旋转 */
-            fill: #ffffff; /* 改为白色 */
-            font-size: 14px;
-            font-weight: bold;
-            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            dominant-baseline: central;
-            text-anchor: middle;
-            paint-order: stroke;
-            stroke: rgba(0, 0, 0, 0.3); /* 改为半透明黑色描边 */
-            stroke-width: 1px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); /* 添加文字阴影 */
-        }
-        
-        .progress-ring-circle {
-            transition: stroke-dashoffset 0.35s;
-            transform-origin: center;
-            z-index: 9; /* 降低z-index值 */
-        }
-        
-        /* 进度条百分比文字样式 */
-        .progress-percent-text {
-            font-size: 18px; /* 再次增加字体大小以适应更大的圆圈 */
-            font-weight: bold;
-            color: #ffffff;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-        
-        .card-body {
-            padding: 12px 15px;
-            padding-left: 20px; /* 恢复卡片内容的左内边距 */
-            padding-right: 20px; /* 恢复卡片内容的右内边距 */
-            overflow: visible !important;
-        }
-        
-        /* 折叠区域样式 */
+
         .collapse {
             margin: 0;
             padding: 0;
         }
-        
-        .domain-card {
-            transition: all 0.3s;
-        }
-        
-        .domain-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-        }
-        
-        /* 域名列样式 */
-        .domain-column {
+
+        /* 剩余天数：卡片里唯一放大的数字 */
+        .expiry-summary {
             display: flex;
-            flex-direction: column;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
         }
-        
-        /* 完全移除底部边框，仅在展开状态下显示 */
-        .domain-card .card::after {
-            content: none; /* 默认不显示任何内容 */
-        }
-        
-        /* 展开状态下显示底部边框 */
-        .domain-card.expanded .card {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-            border-bottom-left-radius: 16px;
-            border-bottom-right-radius: 16px;
-        }
-        
-        /* 域名列样式 */
-        .domain-column {
+
+        .expiry-figure {
             display: flex;
-            flex-direction: column;
+            align-items: baseline;
+            gap: 6px;
+            min-width: 0;
         }
-        
-        /* 状态指示圆点样式已移至上方统一管理区域 */
-        
-        /* 域名卡片容器样式 */
-        .domain-card-container {
-            margin-bottom: 12px; /* 统一设置卡片间距 */
+
+        .expiry-days {
+            font-family: var(--mono);
+            font-size: 26px;
+            font-weight: 500;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+        }
+
+        .domain-card.warning .expiry-days { color: var(--warn); }
+        .domain-card.expired .expiry-days { color: var(--danger); }
+
+        .expiry-unit {
+            font-size: 12px;
+            color: var(--text-3);
+        }
+
+        .expiry-percent {
+            font-family: var(--mono);
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-3);
+        }
+
+        .expiry-track {
             position: relative;
-            border-radius: 16px; /* 确保容器也有圆角 */
-            overflow: hidden; /* 防止内容溢出 */
+            height: 4px;
+            margin: 10px 0 2px;
+            border-radius: 999px;
+            background-color: rgba(226, 235, 242, 0.07);
+            overflow: visible;
         }
-        
-        /* Badge样式已移至上方统一管理区域 */
-        
-        /* 下拉按钮相关样式已移至上方统一管理区域 */
-        
-        /* 当展开时旋转箭头 */
-        .toggle-details:not(.collapsed) .toggle-icon {
-            transform: rotate(90deg);
+
+        .expiry-fill {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background-color: var(--safe);
+            transition: width 0.25s ease;
         }
-        
-        /* 折叠内容样式 */
-        .details-content {
-            padding-top: 10px;
+
+        .domain-card.warning .expiry-fill { background-color: var(--warn); }
+        .domain-card.expired .expiry-fill { background-color: var(--danger); }
+
+        .expiry-tick {
+            position: absolute;
+            top: -3px;
+            width: 1px;
+            height: 10px;
+            background-color: rgba(226, 235, 242, 0.16);
         }
-        
-        .domain-tag {
-            display: inline-block;
-            padding: 3px 8px;
-            margin-left: 8px;
-            border-radius: 20px;
-            background-color: #f8f9fa;
-            color: #666;
-            font-size: 0.75rem;
-            font-weight: normal;
-            vertical-align: middle;
+
+        .expiry-tick-10 { left: 10%; }
+        .expiry-tick-30 { left: 30%; }
+
+        /* 字段：标签在上、值在下，两列对齐 */
+        .facts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px 18px;
+            margin: 14px 0 0;
         }
-        
+
+        .facts > div {
+            min-width: 0;
+        }
+
+        .facts dt {
+            margin-bottom: 2px;
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--text-3);
+        }
+
+        .facts dd {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-2);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .domain-info {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 0.75rem;
-        }
-        
-        .domain-actions {
-            display: flex;
-            gap: 5px;
-            justify-content: flex-end;
-        }
-        
-        .domain-actions .btn {
-            padding: 5px 10px;
-            font-size: 0.85rem;
-        }
-        
-        .badge {
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-weight: 500;
-        }
-        
-        .btn-action {
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-        
-        .btn-action:hover {
-            /* 移除浮动效果，只保留颜色变化 */
-        }
-        
-        .btn-outline-primary {
-            color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-        
-        .btn-outline-primary:hover {
-            background-color: var(--primary-color);
-            color: white;
-        }
-        
-        .btn-outline-success {
-            color: var(--success-color);
-            border-color: var(--success-color);
-        }
-        
-        .btn-outline-success:hover {
-            background-color: var(--success-color);
-            color: white;
-        }
-        
-        .btn-outline-danger {
-            color: var(--danger-color);
-            border-color: var(--danger-color);
-        }
-        
-        .btn-outline-danger:hover {
-            background-color: var(--danger-color);
-            color: white;
-        }
-        
-        .btn-outline-info {
-            color: var(--info-color);
-            border-color: var(--info-color);
-        }
-        
-        .btn-outline-info:hover {
-            background-color: var(--info-color);
-            color: white;
-        }
-        
-        /* 视图按钮样式 */
-        .view-option {
-            color: rgb(223, 223, 223) !important; /* 未选状态使用灰色文字 */
-            background-color: rgba(204, 204, 204, 0.8) !important; /* 未选状态的背景色 */
-            border-color:rgba(109, 109, 109, 0.3) !important; /* 修改边框颜色 */
-        }
-        
-        .view-option.btn-info {
-            background-color:rgb(255, 255, 255) !important; /* 修改选中状态背景色为蓝色 */
-            color: rgb(31, 34, 39) !important; /* 选中状态使用白色文字 */
-        }
-        
-        .view-option .view-text {
-            font-weight: 500;
-        }
-        
-        /* 添加新域名按钮自定义样式 */
-        .add-domain-btn {
-            background-color:rgb(42, 175, 86) !important; /* 绿色 */
-            border-color:rgba(33, 148, 72, 0.8) !important;
-        }
-        
-        .add-domain-btn:hover {
-            background-color:rgb(24, 216, 120) !important; /* 深绿色 */
-            border-color:rgba(38, 190, 114, 0.8) !important;
+            gap: 4px 14px;
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-3);
         }
 
-        /* 分类管理按钮样式，与添加域名按钮保持一致 */
-        .category-manage-btn {
-            background-color:rgb(42, 175, 86) !important; /* 绿色 */
-            border-color:rgba(33, 148, 72, 0.8) !important;
-        }
-
-        .category-manage-btn:hover {
-            background-color:rgb(24, 216, 120) !important; /* 深绿色 */
-            border-color:rgba(38, 190, 114, 0.8) !important;
-        }
-        
-        /* 排序按钮自定义样式 */
-        .sort-btn {
-            background-color: rgb(0, 123, 255) !important; /* 蓝色 */
-            border-color: rgba(0, 111, 230, 0.8) !important;
-        }
-        
-        .sort-btn:hover {
-            background-color: rgb(0, 162, 255) !important; /* 蓝色 */
-            border-color: rgba(23, 137, 202, 0.8) !important;
-        }
-        
-
-        
-        /* 排序选项的勾选图标样式 */
-        .sort-check {
-            visibility: hidden;
-            margin-right: 5px;
-            /* 使用与文字相同的颜色 */
+        .domain-info small {
+            font-size: 11px;
             color: inherit;
         }
-        
-        .sort-option.active .sort-check {
-            visibility: visible;
-        }
-        
-        /* 排序选项选中状态样式 - 只显示勾符号，不使用背景色 */
-        .sort-option.active {
-            background-color: transparent !important;
-            color: white !important;
-        }
-        
-        /* 确保所有排序选项文字左对齐 */
-        .dropdown-item {
-            display: flex;
-            align-items: center;
-        }
-        
-        /* 添加iconfont图标的通用样式 */
-        .iconfont {
-            font-size: 1rem;
-            vertical-align: middle;
-            margin-right: 4px;
-        }
-        
-        /* 按钮中的图标特殊样式 */
-        .btn-action .iconfont {
-            font-size: 0.9rem;
-        }
-        
-        /* WHOIS查询按钮样式 */
-        .whois-query-btn {
-            color: white !important;
-            background-color: #0d6efd !important;
-            border-color: #0d6efd !important;
-        }
-        
-        .whois-query-btn:hover {
-            color: white !important;
-            background-color: #0b5ed7 !important;
-            border-color: #0a58ca !important;
-        }
-        
-        .whois-query-btn:focus,
-        .whois-query-btn:active {
-            color: white !important;
-            background-color: #0a58ca !important;
-            border-color: #0a53be !important;
-            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25) !important;
-        }
-        
-        .whois-query-btn:disabled {
-            color: white !important;
-            background-color: #6c757d !important;
-            border-color: #6c757d !important;
-        }
-        
-        /* 确保WHOIS查询按钮中的图标也是白色 */
-        .whois-query-btn .iconfont {
-            color: white !important;
-        }
-        
-        .whois-query-btn:hover .iconfont,
-        .whois-query-btn:focus .iconfont,
-        .whois-query-btn:active .iconfont,
-        .whois-query-btn:disabled .iconfont {
-            color: white !important;
-        }
-        
-        /* WHOIS清除按钮样式 */
-        .whois-clear-btn {
-            color: white !important;
-            background-color: #dc3545 !important;
-            border-color: #dc3545 !important;
-        }
-        
-        .whois-clear-btn:hover {
-            color: white !important;
-            background-color: #c82333 !important;
-            border-color: #bd2130 !important;
-        }
-        
-        .whois-clear-btn:focus,
-        .whois-clear-btn:active {
-            color: white !important;
-            background-color: #bd2130 !important;
-            border-color: #b21f2d !important;
-            box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25) !important;
-        }
-        
-        .whois-clear-btn:disabled {
-            color: white !important;
-            background-color: #dc3545 !important;
-            border-color: #dc3545 !important;
-            opacity: 0.65;
-        }
-        
-        /* 确保WHOIS清除按钮中的图标也是白色 */
-        .whois-clear-btn .iconfont {
-            color: white !important;
-        }
-        
-        .whois-clear-btn:hover .iconfont,
-        .whois-clear-btn:focus .iconfont,
-        .whois-clear-btn:active .iconfont,
-        .whois-clear-btn:disabled .iconfont {
-            color: white !important;
-        }
-        
-        /* 表单和模态框中的图标统一样式 */
-        .modal-body .iconfont {
-            color: #555;
-        }
-        
-        /* 大号图标样式 */
-        .iconfont-lg {
-            font-size: 1.5rem;
-        }
-        
-        /* 不同颜色的图标 */
-        .icon-primary { color: var(--primary-color); }
-        .icon-success { color: var(--success-color); }
-        .icon-danger { color: var(--danger-color); }
-        .icon-warning { color: var(--warning-color); }
-        .icon-info { color: var(--info-color); }
-        
+
         .domain-actions {
             display: flex;
-            justify-content: space-between;
-            margin-top: 10px;
-            gap: 5px;
-            margin-bottom: 8px;
-        }
-        
-        .domain-actions .btn {
-            flex-grow: 1;
-            text-align: center;
-            padding: 8px 0;
-            border-radius: 6px;
-            font-weight: 500;
-            font-size: 0.85rem;
-        }
-        
-        /* 纯图标按钮样式 - 用于替换文字按钮 */
-        .btn-icon-only {
-            width: 40px;
-            height: 40px;
-            padding: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            flex-grow: 1;
-            max-width: 40px;
-        }
-        
-        .btn-icon-only .iconfont {
-            margin: 0;
-            font-size: 1.2rem;
-        }
-        
-        /* 纯图标链接样式 */
-        .link-icon-only {
-            width: 40px;
-            height: 40px;
-            padding: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            flex-grow: 1;
-            max-width: 40px;
-        }
-        
-        .link-icon-only .iconfont {
-            margin: 0;
-            font-size: 1.2rem;
-        }
-        
-        /* 域名操作按钮行样式 */
-        .domain-actions {
-            display: flex;
-            justify-content: space-between;
-            gap: 3px;
+            gap: 6px;
             margin-top: 12px;
-            margin-bottom: 8px;
-            flex-wrap: nowrap;
-            width: 100%;
-        }
-        
-        .domain-actions .btn,
-        .domain-actions a.btn {
-            flex: 1;
-            padding: 6px 2px;
-            font-size: 0.7rem;
-            white-space: nowrap;
-            text-align: center;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            color: white;
-            border: none;
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-        }
-        
-        .domain-actions .btn:hover,
-        .domain-actions a.btn:hover {
-            /* 移除浮动效果，只保留颜色变化 */
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-            color: white;
-        }
-        
-        .domain-actions .iconfont {
-            margin-right: 2px;
-            font-size: 0.85rem;
-            display: inline-block !important;
-            vertical-align: middle;
-            color: white;
-        }
-        
-        /* 按钮颜色 */
-        .btn-primary, .btn-outline-primary {
-            background-color: rgba(47, 103, 167, 0.9);
-            border-color: rgba(37, 86, 141, 0.3);
-        }
-        
-        /* 在这里添加悬停样式 */
-        .btn-primary:hover {
-            background-color: rgba(0, 119, 255, 0.7);
-            border-color: rgba(0, 119, 255, 0.3);
-        }
-        
-        .btn-success, .btn-outline-success {
-            background-color: rgba(40, 167, 69, 0.7);
-            border-color: rgba(40, 167, 69, 0.3);
+            padding-top: 12px;
+            border-top: 1px solid var(--line);
         }
 
-        .btn-success:hover {
-            background-color: rgba(69, 211, 102, 0.8);
-            border-color: rgba(47, 196, 81, 0.3);
+        .domain-actions .btn {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 6px 4px;
+            font-size: 12px;
+            font-weight: 400;
+            background-color: transparent;
+            border: 1px solid var(--line);
+            color: var(--text-2);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            box-shadow: none;
         }
-        
-        /* 自定义状态标签颜色 */
-        .bg-success {
-            background-color: rgba(42, 165, 93, 0.8) !important;
+
+        .domain-actions .btn:hover {
+            background-color: var(--surface-2);
+            border-color: var(--line-strong);
+            color: var(--text);
         }
-        
-        .btn-info, .btn-outline-info {
-            background-color: rgba(23, 162, 184, 0.7);
-            border-color: rgba(23, 162, 184, 0.3);
+
+        .domain-actions .renew-domain {
+            color: var(--accent);
+            border-color: rgba(143, 179, 245, 0.28);
+            background-color: rgba(143, 179, 245, 0.06);
         }
-        
-        .btn-warning, .btn-outline-warning {
-            background-color: rgba(255, 193, 7, 0.7);
-            border-color: rgba(255, 193, 7, 0.3);
+
+        .domain-actions .renew-domain:hover {
+            color: var(--accent);
+            border-color: rgba(143, 179, 245, 0.45);
+            background-color: rgba(143, 179, 245, 0.12);
         }
-        
-        .btn-danger, .btn-outline-danger {
-            background-color: rgba(220, 53, 69, 0.7);
-            border-color: rgba(220, 53, 69, 0.3);
+
+        .domain-actions .delete-domain:hover {
+            color: var(--danger);
+            border-color: rgba(217, 127, 127, 0.4);
+            background-color: rgba(217, 127, 127, 0.08);
         }
-        
-        .btn-secondary, .btn-outline-secondary {
-            background-color: rgba(108, 117, 125, 0.7);
-            border-color: rgba(108, 117, 125, 0.3);
+
+        .domain-actions .iconfont {
+            font-size: 12px;
         }
-        
-        /* 续期链接样式已整合到按钮行中 */
-        
-        .test-notify-btn {
-            width: 100%;
-            border-radius: 6px;
-            padding: 8px 0;
-            font-weight: 500;
-            font-size: 0.85rem;
-            background-color: white;
-            border: 1px solid #17a2b8;
-            color: #17a2b8;
+
+        .domain-actions .btn:disabled {
+            opacity: 0.35;
         }
-        
-        .test-notify-btn:hover {
-            background-color: #17a2b8;
-            color: white;
-        }
-        
-        .card-text {
-            margin-bottom: 6px;
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 0.85rem;
+
+        /* 空状态 */
+        .empty-state {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            padding-left: 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        
-        .card-text strong {
-            color: #ffffff;
-            font-weight: 600;
-            font-size: 0.85rem;
-            margin-right: 4px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-        
-        .card-text .iconfont {
-            margin-right: 6px;
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 0.85rem;
-            width: 16px;
-            text-align: center;
-            display: inline-flex;
             justify-content: center;
+            gap: 10px;
+            height: 180px;
+            margin-bottom: 16px;
+            border: 1px dashed var(--line-strong);
+            border-radius: var(--radius);
+            color: var(--text-3);
+            background-color: rgba(226, 235, 242, 0.015);
         }
-        
-        .modal-content {
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            background-color: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            overflow: hidden; /* 确保内部元素不会超出圆角边界 */
+
+        .empty-state .iconfont {
+            font-size: 20px;
+            color: var(--text-3);
         }
-        
-        .modal-header {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-            background-color: rgba(255, 255, 255, 0.1);
-            padding: 15px 20px;
-            color: white;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-            border-top-left-radius: 16px;
-            border-top-right-radius: 16px;
+
+        .empty-state p {
+            margin: 0;
+            font-size: 13px;
         }
-        
-        .modal-footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.18);
-            padding: 15px 20px;
-            border-bottom-left-radius: 16px;
-            border-bottom-right-radius: 16px;
-            background-color: rgba(255, 255, 255, 0.05);
+
+        /* 加载骨架 */
+        .skeleton-card {
+            background-color: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: none;
+            animation: none;
         }
-        
-        /* 确保下拉菜单显示在最上层 */
+
+        .skeleton-header {
+            padding: 18px 16px 0;
+            background: transparent;
+        }
+
+        .skeleton-text-lg,
+        .skeleton-text-sm,
+        .skeleton-text,
+        .skeleton-progress {
+            background-color: var(--surface-3);
+            border-radius: 5px;
+        }
+
+        .skeleton-text-lg { height: 18px; width: 62%; margin-bottom: 10px; }
+        .skeleton-text-sm { height: 12px; width: 40%; }
+        .skeleton-text { height: 12px; width: 92%; margin-bottom: 8px; }
+        .skeleton-progress { height: 4px; width: 100%; margin-top: 16px; }
+
+        .domain-body {
+            padding: 18px 16px 20px;
+        }
+
+        /* ============================================================
+           下拉菜单
+           ============================================================ */
         .dropdown-menu {
             z-index: 1050 !important;
-            background-color: rgba(60, 65, 70, 0.75) !important; /* 更浅的背景色 */
-            backdrop-filter: blur(15px) !important;
-            -webkit-backdrop-filter: blur(15px) !important;
-            border: 1px solid rgba(255, 255, 255, 0.25) !important;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35) !important;
-            padding: 8px !important;
+            min-width: 190px;
+            padding: 6px !important;
+            background-color: var(--surface-2) !important;
+            border: 1px solid var(--line-strong) !important;
             border-radius: 10px !important;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
-        
+
         .dropdown-item {
-            font-size: 0.85rem;
-            padding: 0.5rem 1rem;
-            color: white !important;
-            border-radius: 6px;
-            margin-bottom: 2px;
-            font-weight: 500;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-        
-        .dropdown-item:hover {
-            background-color: rgba(255, 255, 255, 0.25) !important;
-            color: white !important;
-        }
-        
-        .dropdown-divider {
-            border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
-            margin: 6px 0;
-        }
-        
-        /* 自定义间距类 */
-        .px-1-5 {
-            padding-left: 0.375rem !important;
-            padding-right: 0.375rem !important;
-        }
-        
-        .form-label {
-            font-weight: 500;
-            color: white;
             display: flex;
             align-items: center;
-            gap: 5px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            gap: 6px;
+            padding: 7px 10px;
+            margin-bottom: 1px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--text-2) !important;
+            text-shadow: none;
         }
-        
-        .form-label .iconfont,
-        .modal-body h6 .iconfont,
-        .modal-body .form-text .iconfont {
-            color: rgba(255, 255, 255, 0.9);
-            margin-right: 0;
-            font-size: 0.95rem;
+
+        .dropdown-item:hover,
+        .dropdown-item:focus {
+            background-color: var(--surface-3) !important;
+            color: var(--text) !important;
         }
-        
+
+        .dropdown-divider {
+            margin: 6px 0;
+            border-top-color: var(--line) !important;
+        }
+
+        .sort-check {
+            display: none;
+            color: var(--accent);
+        }
+
+        .sort-option.active {
+            background-color: transparent !important;
+            color: var(--text) !important;
+        }
+
+        .sort-option.active .sort-check {
+            display: inline-block;
+        }
+
+        /* ============================================================
+           对话框
+           ============================================================ */
+        .modal-content {
+            background-color: var(--surface);
+            border: 1px solid var(--line-strong);
+            border-radius: 16px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            background: transparent;
+            border-bottom: 1px solid var(--line);
+            color: var(--text);
+            text-shadow: none;
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+
         .modal-body {
-            color: white;
+            padding: 20px;
+            color: var(--text-2);
+            font-size: 13px;
         }
-        
-        .modal-body .form-text {
-            color: rgba(255, 255, 255, 0.8);
+
+        .modal-body h6 {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
         }
-        
-        .form-control {
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 10px 15px;
-            background-color: rgba(255, 255, 255, 0.2);
-            color: white;
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
+
+        .modal-footer {
+            padding: 14px 20px;
+            gap: 8px;
+            background: transparent;
+            border-top: 1px solid var(--line);
         }
-        
-        .form-control:focus {
-            border-color: rgba(255, 255, 255, 0.5);
-            box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
-            background-color: rgba(255, 255, 255, 0.25);
-            color: white;
+
+        .modal-backdrop.show {
+            opacity: 0.72;
         }
-        
+
+        /* ============================================================
+           表单
+           ============================================================ */
+        .required-mark {
+            color: var(--danger);
+        }
+
+        .btn-close {
+            filter: invert(1) grayscale(1) brightness(1.4);
+            opacity: 0.45;
+            transition: opacity 0.15s ease;
+        }
+
+        .btn-close:hover {
+            opacity: 0.9;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-2);
+            text-shadow: none;
+        }
+
+        .form-control,
+        .form-select {
+            padding: 9px 12px;
+            font-size: 13px;
+            color: var(--text);
+            background-color: var(--bg);
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            box-shadow: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        .form-control-sm,
+        .form-select-sm {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            color: var(--text);
+            background-color: var(--bg);
+            border-color: rgba(143, 179, 245, 0.55);
+            box-shadow: 0 0 0 3px rgba(143, 179, 245, 0.12);
+        }
+
         .form-control::placeholder {
-            color: rgba(255, 255, 255, 0.7);
+            color: var(--text-3);
         }
-        
-        /* 自动填充高亮样式 */
+
+        .form-control:read-only {
+            color: var(--text-3);
+            background-color: var(--surface-2);
+        }
+
+        .form-select option {
+            background-color: var(--surface-2);
+            color: var(--text);
+        }
+
+        .form-text {
+            margin-top: 5px;
+            font-size: 11px;
+            color: var(--text-3);
+        }
+
+        .form-check-label {
+            font-size: 13px;
+            color: var(--text-2);
+        }
+
+        .form-check-input {
+            background-color: var(--bg);
+            border-color: var(--line-strong);
+            box-shadow: none;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--accent-ink);
+            border-color: var(--accent-ink);
+        }
+
+        .form-check-input:focus {
+            border-color: rgba(143, 179, 245, 0.55);
+            box-shadow: 0 0 0 3px rgba(143, 179, 245, 0.12);
+        }
+
         .form-control.auto-filled,
         .form-select.auto-filled {
-            background-color: rgba(74, 222, 128, 0.15) !important;
-            border-color: rgba(74, 222, 128, 0.6) !important;
-            box-shadow: 0 0 0 0.2rem rgba(74, 222, 128, 0.25) !important;
-            animation: autoFillGlow 2s ease-in-out;
+            background-color: rgba(121, 185, 138, 0.06) !important;
+            border-color: rgba(121, 185, 138, 0.45) !important;
+            box-shadow: none !important;
+            animation: none;
         }
-        
-        @keyframes autoFillGlow {
-            0% {
-                background-color: rgba(74, 222, 128, 0.3);
-                box-shadow: 0 0 0 0.3rem rgba(74, 222, 128, 0.4);
-            }
-            100% {
-                background-color: rgba(74, 222, 128, 0.15);
-                box-shadow: 0 0 0 0.2rem rgba(74, 222, 128, 0.25);
-            }
-        }
-        
-        .form-select {
-            background-color: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: white;
-            border-radius: 10px;
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-        }
-        
-        .form-select:focus {
-            border-color: rgba(255, 255, 255, 0.5);
-            box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
-            background-color: rgba(255, 255, 255, 0.25);
-        }
-        
-        /* 添加select下拉选项的样式 */
-        .form-select option {
-            background-color: #333;
-            color: white;
-            padding: 8px;
-        }
-        
-        .alert {
+
+        .input-group > .form-control,
+        .input-group > .form-select {
             border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         }
-        
-        @media (max-width: 768px) {
-            .domain-card {
-                flex-direction: column;
+
+        .input-group > :not(:first-child) {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        .input-group > :not(:last-child) {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .whois-query-btn,
+        .whois-clear-btn {
+            background-color: var(--surface-2) !important;
+            border: 1px solid var(--line-strong) !important;
+            color: var(--text-2) !important;
+        }
+
+        .whois-query-btn:hover,
+        .whois-clear-btn:hover {
+            background-color: var(--surface-3) !important;
+            border-color: var(--line-strong) !important;
+            color: var(--text) !important;
+        }
+
+        .whois-query-btn .iconfont,
+        .whois-clear-btn .iconfont {
+            color: inherit !important;
+        }
+
+        .mail-test-success {
+            color: var(--safe) !important;
+            font-weight: 400;
+        }
+
+        /* 分类管理列表 */
+        .category-item {
+            background-color: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+        }
+
+        .category-item h6 {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .category-item small {
+            color: var(--text-3);
+        }
+
+        .category-item .btn {
+            border: 1px solid var(--line);
+            background-color: transparent;
+            color: var(--text-3);
+        }
+
+        .category-item .btn:hover {
+            background-color: var(--surface-3);
+            color: var(--text);
+        }
+
+        /* 提示条 */
+        .alert {
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--text);
+            background-color: var(--surface-2);
+            border: 1px solid var(--line-strong);
+            border-radius: 10px;
+            box-shadow: none;
+        }
+
+        .alert-success { border-color: rgba(121, 185, 138, 0.4); }
+        .alert-danger { border-color: rgba(217, 127, 127, 0.4); }
+        .alert-warning { border-color: rgba(220, 164, 94, 0.4); }
+
+        /* 文本层级 */
+        .text-white { color: var(--text) !important; }
+        .text-light { color: var(--text-2) !important; }
+        .text-white-50,
+        .text-muted { color: var(--text-3) !important; }
+        .opacity-75 { opacity: 1 !important; }
+
+        .spinner-border {
+            width: 12px;
+            height: 12px;
+            border-width: 2px;
+        }
+
+        /* ============================================================
+           移动端
+           ============================================================ */
+        @media (max-width: 991.98px) {
+            .domain-actions .btn {
+                padding: 6px 2px;
+                font-size: 11px;
             }
-            
-            .domain-card .card-header {
-                width: 100%;
-                border-right: none;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        @media (max-width: 767.98px) {
+            .container {
+                padding: 0 16px;
+                margin-bottom: 40px;
             }
-            
-            .domain-card .btn {
-                padding: 0.2rem 0.3rem;
-                font-size: 0.65rem;
+
+            .navbar {
+                flex-wrap: wrap;
+                gap: 12px;
+                padding: 14px 0;
             }
-            
-            .domain-actions {
-                flex-wrap: nowrap;
-                gap: 2px;
-                margin-top: 8px;
-                margin-bottom: 5px;
-            }
-            
-            .domain-actions .btn,
-            .domain-actions a.btn {
-                padding: 3px 1px;
-                font-size: 0.65rem;
-            }
-            
-            .domain-actions .iconfont {
-                margin-right: 1px;
-                font-size: 0.75rem;
-            }
-            
-            .page-header {
-                flex-direction: column;
-                align-items: flex-start;
+
+            .navbar-brand {
+                font-size: 15px;
                 gap: 10px;
             }
-            
-            .btn-action-group {
-                width: 100%;
-                display: flex;
-                justify-content: flex-end;
-            }
-            
-            /* 移动端导航栏按钮只显示图标，隐藏文字 */
-            .btn-action span {
-                display: none !important;
-            }
-            
-            /* 移动端WHOIS按钮只显示图标，但保持和输入框的整体性 */
-            .whois-query-btn span,
-            .whois-clear-btn span {
-                display: none !important;
-            }
-            
-            .whois-query-btn,
-            .whois-clear-btn {
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                padding: 0.375rem 0.75rem !important;
-                min-width: 44px !important;
-            }
-            
-            .whois-query-btn .iconfont,
-            .whois-clear-btn .iconfont {
-                font-size: 1.1rem !important;
-                line-height: 1 !important;
-                margin: 0 !important;
-            }
-            
-            .view-text {
-                display: none !important;
-            }
-            
-            /* 移动端空状态容器间距调整 - 只影响空状态提示框 */
-            .empty-state-container {
-                margin-top: 2px !important; /* 与分类标题和卡片的间距保持一致 */
-                margin-bottom: 0 !important; /* 确保空状态容器底部间距与其他状态一致 */
-            }
-            
-            /* 移动端空状态提示框内容居中优化 */
-            .empty-state-container .py-3 {
-                height: 140px !important;
-                padding: 0.5rem !important;
-            }
-            
-            /* 调整按钮间距和大小 */
-            .btn-action {
-                min-width: 40px;
-                padding: 8px 10px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-            
-            /* 确保按钮内的图标居中 */
-            .btn-action .iconfont {
-                margin: 0 !important;
-                line-height: 1;
-            }
-            
 
+            .logo-img {
+                width: 26px;
+                height: 26px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                padding: 16px 0 14px;
+            }
+
+            .page-title {
+                font-size: 18px;
+            }
+
+            .btn-action-group {
+                flex-wrap: wrap;
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .btn-action-group .btn-action {
+                padding: 7px 10px;
+            }
+
+            .btn-action-group .dropdown {
+                margin-left: auto;
+            }
+
+            .category-title {
+                font-size: 12px;
+            }
+
+            .domain-card .card-header {
+                padding: 14px 14px 0;
+            }
+
+            .domain-card .card-body {
+                padding: 12px 14px 12px;
+            }
+
+            .expiry-days {
+                font-size: 24px;
+            }
+
+            .facts {
+                gap: 10px 14px;
+            }
+
+            .domain-actions .btn {
+                padding: 7px 2px;
+                font-size: 11px;
+            }
+
+            .domain-actions .iconfont {
+                font-size: 11px;
+            }
+
+            .modal-dialog {
+                margin: 12px;
+            }
+
+            .modal-body {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .domain-actions .btn span,
+            .domain-actions .btn {
+                font-size: 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
@@ -1832,44 +1698,41 @@ const getHTMLContent = (title) => `
     <div class="container">
         <!-- 导航栏 -->
         <nav class="navbar">
-            <span class="navbar-brand">
-                            <a href="javascript:void(0);" class="logo-link" id="refreshLogo" title="点击刷新页面">
+            <a href="javascript:void(0);" class="navbar-brand logo-link" id="refreshLogo" title="点击刷新页面">
                 <img src="${typeof LOGO_URL !== 'undefined' ? LOGO_URL : DEFAULT_LOGO}" alt="Logo" class="logo-img">
+                <span>${title}</span>
             </a>
-                <i class="iconfont icon-domain iconfont-lg"></i>
-                <span style="color: white; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);">${title}</span>
-            </span>
             <div class="navbar-actions">
-                <button class="btn btn-secondary me-3" data-bs-toggle="modal" data-bs-target="#settingsModal">
-                    <i class="iconfont icon-gear" style="color: white;"></i> <span style="color: white;">系统设置</span>
+                <button class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                    <i class="iconfont icon-gear"></i>系统设置
                 </button>
                 <button class="btn btn-danger" onclick="logout()">
-                    <i class="iconfont icon-sign-out-alt" style="color: white;"></i> <span style="color: white;">退出</span>
+                    <i class="iconfont icon-sign-out-alt"></i>退出
                 </button>
             </div>
         </nav>
         
         <!-- 页面标题和操作按钮 -->
         <div class="page-header">
-            <h1 class="page-title"><i class="iconfont icon-list-ul"></i> 域名列表 <span class="count-badge" id="totalDomainCount">(0)</span></h1>
+            <h1 class="page-title">域名列表 <span class="count-badge" id="totalDomainCount">0</span></h1>
             <div class="btn-action-group">
-                                  <div class="btn-group me-2">
-                      <button class="btn btn-outline-info btn-action view-option" data-view="collapse-all" type="button" style="transition: background-color 0.2s, color 0.2s;">
-                         <i class="iconfont icon-quanjusuoxiao"></i> <span class="view-text">折叠</span>
-                      </button>
-                      <button class="btn btn-outline-info btn-action view-option" data-view="expand-all" type="button" style="transition: background-color 0.2s, color 0.2s;">
-                         <i class="iconfont icon-quanjufangda"></i> <span class="view-text">展开</span>
-                      </button>
-                  </div>
-                <button class="btn btn-success btn-action category-manage-btn" data-bs-toggle="modal" data-bs-target="#categoryManageModal">
-                    <i class="iconfont icon-fenlei" style="color: white;"></i> <span style="color: white;">分类管理</span>
+                <div class="btn-group">
+                    <button class="btn btn-action view-option" data-view="collapse-all" type="button" title="折叠全部">
+                        <i class="iconfont icon-quanjusuoxiao"></i><span class="view-text">折叠</span>
+                    </button>
+                    <button class="btn btn-action view-option" data-view="expand-all" type="button" title="展开全部">
+                        <i class="iconfont icon-quanjufangda"></i><span class="view-text">展开</span>
+                    </button>
+                </div>
+                <button class="btn btn-action category-manage-btn" data-bs-toggle="modal" data-bs-target="#categoryManageModal">
+                    <i class="iconfont icon-fenlei"></i><span>分类管理</span>
                 </button>
-                <button class="btn btn-success btn-action add-domain-btn" data-bs-toggle="modal" data-bs-target="#addDomainModal">
-                    <i class="iconfont icon-jia" style="color: white;"></i> <span style="color: white;">添加域名</span>
+                <button class="btn btn-action add-domain-btn" data-bs-toggle="modal" data-bs-target="#addDomainModal">
+                    <i class="iconfont icon-jia"></i><span>添加域名</span>
                 </button>
                 <div class="dropdown">
-                    <button class="btn btn-danger btn-action sort-btn" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="iconfont icon-paixu" style="color: white;"></i> <span style="color: white;">域名排序</span>
+                    <button class="btn btn-action sort-btn" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="iconfont icon-paixu"></i><span>域名排序</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="sortDropdown">
                         <li><a class="dropdown-item sort-option" data-sort="suffix" data-order="asc" href="#"><i class="iconfont icon-gou1 sort-check"></i> 按域名后缀升序</a></li>
@@ -1908,7 +1771,7 @@ const getHTMLContent = (title) => `
                     <form id="addDomainForm">
                         <input type="hidden" id="domainId" value="">
                         <div class="mb-3">
-                            <label for="domainName" class="form-label"><i class="iconfont icon-earth-full"></i> 域名 <span style="color: red;">*</span></label>
+                            <label for="domainName" class="form-label"><i class="iconfont icon-earth-full"></i> 域名 <span class="required-mark">*</span></label>
                             <div class="input-group">
                                 <input type="text" class="form-control" id="domainName" placeholder="请输入域名，如example.com" required>
                                 <button class="btn btn-outline-primary whois-query-btn" type="button" id="whoisQueryBtn">
@@ -1955,14 +1818,14 @@ const getHTMLContent = (title) => `
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="registrationDate" class="form-label"><i class="iconfont icon-calendar-days"></i> 注册时间 <span style="color: red;">*</span></label>
+                            <label for="registrationDate" class="form-label"><i class="iconfont icon-calendar-days"></i> 注册时间 <span class="required-mark">*</span></label>
                             <input type="date" class="form-control" id="registrationDate" required>
                             <div class="form-text">域名首次注册的时间</div>
                         </div>
                         
                         <!-- 续期周期设置 -->
                         <div class="mb-3">
-                            <label for="renewCycle" class="form-label"><i class="iconfont icon-repeat"></i> 续期周期 <span style="color: red;">*</span></label>
+                            <label for="renewCycle" class="form-label"><i class="iconfont icon-repeat"></i> 续期周期 <span class="required-mark">*</span></label>
                             <div class="input-group">
                                 <input type="number" class="form-control" id="renewCycleValue" value="1" min="1" max="100">
                                 <select class="form-select" id="renewCycleUnit">
@@ -1975,7 +1838,7 @@ const getHTMLContent = (title) => `
                         </div>
                         
                         <div class="mb-3">
-                            <label for="expiryDate" class="form-label"><i class="iconfont icon-calendar-days"></i> 到期日期 <span style="color: red;">*</span></label>
+                            <label for="expiryDate" class="form-label"><i class="iconfont icon-calendar-days"></i> 到期日期 <span class="required-mark">*</span></label>
                             <input type="date" class="form-control" id="expiryDate" required>
                             <div class="form-text text-info">根据注册时间和续期周期自动计算，可手动调整</div>
                         </div>
@@ -2013,7 +1876,7 @@ const getHTMLContent = (title) => `
                             <div class="d-flex align-items-center">
                                 <label class="form-label mb-0 me-3">上次续期时间:</label>
                                 <span id="lastRenewedDisplay" class="text-white me-2"></span>
-                                <button type="button" class="btn btn-sm btn-danger" id="clearLastRenewed"><span style="color: white;">清除</span></button>
+                                <button type="button" class="btn btn-sm btn-danger" id="clearLastRenewed">清除</button>
                             </div>
                             <input type="hidden" id="lastRenewed" value="">
                             <div class="form-text">清除后将不再显示上次续期信息，请慎重操作！！</div>
@@ -2021,7 +1884,7 @@ const getHTMLContent = (title) => `
                         
                         <!-- 通知设置 -->
                         <hr>
-                        <h6 class="mb-3" style="display: flex; align-items: center; gap: 5px;"><i class="iconfont icon-paper-plane" style="color: white;"></i> 通知设置</h6>
+                        <h6 class="mb-3" style="display: flex; align-items: center; gap: 5px;"><i class="iconfont icon-paper-plane"></i> 通知设置</h6>
                         <div class="mb-3 form-check">
                             <input type="checkbox" class="form-check-input" id="useGlobalSettings" checked>
                             <label class="form-check-label" for="useGlobalSettings">使用全局通知设置</label>
@@ -2039,8 +1902,8 @@ const getHTMLContent = (title) => `
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span style="color: white;"><i class="iconfont icon-xmark"></i> 取消</span></button>
-                                <button type="button" class="btn btn-primary" id="saveDomainBtn"><span style="color: white;"><i class="iconfont icon-save-3-fill"></i> 保存</span></button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="iconfont icon-xmark"></i> 取消</button>
+                                <button type="button" class="btn btn-primary" id="saveDomainBtn"><i class="iconfont icon-save-3-fill"></i> 保存</button>
                 </div>
             </div>
         </div>
@@ -2058,7 +1921,7 @@ const getHTMLContent = (title) => `
                     <form id="categoryForm">
 
                         <div class="mb-3">
-                            <label for="categoryName" class="form-label"><i class="iconfont icon-shapes"></i> 分类名称 <span style="color: red;">*</span></label>
+                            <label for="categoryName" class="form-label"><i class="iconfont icon-shapes"></i> 分类名称 <span class="required-mark">*</span></label>
                             <input type="text" class="form-control" id="categoryName" placeholder="例如: 生产环境" maxlength="50" required>
                         </div>
                         <div class="mb-3">
@@ -2067,13 +1930,13 @@ const getHTMLContent = (title) => `
                         </div>
                         <div class="mb-3">
                             <button type="button" class="btn btn-primary" id="addCategoryBtn">
-                                <i class="iconfont icon-jia" style="color: white;"></i> <span style="color: white;">添加分类</span>
+                                <i class="iconfont icon-jia"></i> 添加分类
                             </button>
                         </div>
                         
                         <hr class="my-4">
                         
-                        <h6 class="mb-3" style="display: flex; align-items: center; gap: 5px;"><i class="iconfont icon-list-ul" style="color: white;"></i> 现有分类</h6>
+                        <h6 class="mb-3" style="display: flex; align-items: center; gap: 5px;"><i class="iconfont icon-list-ul"></i> 现有分类</h6>
                         <div id="categoryList">
                             <!-- 分类列表将通过JavaScript动态生成 -->
                             <div class="text-center p-3 text-muted">
@@ -2083,7 +1946,7 @@ const getHTMLContent = (title) => `
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span style="color: white;"><i class="iconfont icon-xmark"></i> 关闭</span></button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="iconfont icon-xmark"></i> 关闭</button>
                 </div>
             </div>
         </div>
@@ -2099,7 +1962,7 @@ const getHTMLContent = (title) => `
                 </div>
                 <div class="modal-body">
                     <form id="settingsForm">
-                        <h6 class="mb-3" style="display: flex; align-items: center; gap: 5px;"><i class="iconfont icon-lingdang" style="color: white;"></i> 邮件通知设置</h6>
+                        <h6 class="mb-3" style="display: flex; align-items: center; gap: 5px;"><i class="iconfont icon-lingdang"></i> 邮件通知设置</h6>
                         <div class="mb-3 form-check">
                             <input type="checkbox" class="form-check-input" id="mailEnabled">
                             <label class="form-check-label" for="mailEnabled">启用邮件通知</label>
@@ -2116,15 +1979,15 @@ const getHTMLContent = (title) => `
                                 <div class="form-text">域名到期前多少天开始发送通知</div>
                             </div>
                             <div class="mb-3">
-                                <button type="button" class="btn btn-info" id="testMailBtn"><i class="iconfont icon-paper-plane" style="color: white;"></i> <span style="color: white;">测试邮件通知</span></button>
+                                <button type="button" class="btn btn-info" id="testMailBtn"><i class="iconfont icon-paper-plane"></i> 测试邮件通知</button>
                                 <span id="testResult" class="ms-2"></span>
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span style="color: white;"><i class="iconfont icon-xmark"></i> 取消</span></button>
-                                <button type="button" class="btn btn-primary" id="saveSettingsBtn"><span style="color: white;"><i class="iconfont icon-save-3-fill"></i> 保存设置</span></button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="iconfont icon-xmark"></i> 取消</button>
+                                <button type="button" class="btn btn-primary" id="saveSettingsBtn"><i class="iconfont icon-save-3-fill"></i> 保存设置</button>
                 </div>
             </div>
         </div>
@@ -2142,8 +2005,8 @@ const getHTMLContent = (title) => `
                     <p>确定要删除域名 <span id="deleteModalDomainName"></span> 吗？此操作不可撤销。</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span style="color: white;"><i class="iconfont icon-xmark"></i> 取消</span></button>
-                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn"><span style="color: white;"><i class="iconfont icon-shanchu"></i> 删除</span></button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="iconfont icon-xmark"></i> 取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn"><i class="iconfont icon-shanchu"></i> 删除</button>
                 </div>
             </div>
         </div>
@@ -2203,8 +2066,8 @@ const getHTMLContent = (title) => `
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span style="color: white;"><i class="iconfont icon-xmark"></i> 取消</span></button>
-                    <button type="button" class="btn btn-danger" id="confirmDeleteCategoryBtn" disabled><span style="color: white;"><i class="iconfont icon-shanchu"></i> 删除</span></button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="iconfont icon-xmark"></i> 取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteCategoryBtn" disabled><i class="iconfont icon-shanchu"></i> 删除</button>
                 </div>
             </div>
         </div>
@@ -2221,32 +2084,6 @@ const getHTMLContent = (title) => `
         let currentSortField = 'suffix'; // 默认排序字段改为域名后缀
         let currentSortOrder = 'asc'; // 默认排序顺序
         let viewMode = 'expand-all'; // 默认查看模式：expand-all (全部展开), auto-collapse (自动折叠), collapse-all (全部折叠)
-        
-        // 将天数转换为年月日格式
-        function formatDaysToYMD(days) {
-          if (days <= 0) return '';
-          
-          const years = Math.floor(days / 365);
-          const remainingDaysAfterYears = days % 365;
-          const months = Math.floor(remainingDaysAfterYears / 30);
-          const remainingDays = remainingDaysAfterYears % 30;
-          
-          let result = '';
-          
-          if (years > 0) {
-            result += years + '年';
-          }
-          
-          if (months > 0) {
-            result += months + '个月';
-          }
-          
-          if (remainingDays > 0) {
-            result += remainingDays + '天';
-          }
-          
-          return result;
-        }
         
         // 格式化日期函数
         function formatDate(dateString) {
@@ -2933,7 +2770,14 @@ const getHTMLContent = (title) => `
             
             if (domains.length === 0) {
                 // 显示无域名记录提示
-                domainListContainer.innerHTML = '<div class="col-12"><div class="alert alert-info">暂无域名记录，请点击右上角按钮添加域名。</div></div>';
+                domainListContainer.innerHTML =
+                    '<div class="col-12">' +
+                        '<div class="empty-state">' +
+                            '<i class="iconfont icon-folder-open"></i>' +
+                            '<p>还没有域名</p>' +
+                            '<button class="btn btn-action add-domain-btn" data-bs-toggle="modal" data-bs-target="#addDomainModal"><i class="iconfont icon-jia"></i><span>添加域名</span></button>' +
+                        '</div>' +
+                    '</div>';
                 return;
             }
             
@@ -3055,17 +2899,12 @@ const getHTMLContent = (title) => `
                 // 如果分类下没有域名，显示提示信息
                 if (groupDomains.length === 0) {
                     const emptyMessage = document.createElement('div');
-                    emptyMessage.className = 'col-12 empty-state-container';
-                    emptyMessage.innerHTML = 
-                        '<div class="text-center py-3 rounded" style="background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); color: rgba(255, 255, 255, 0.9); display: table; width: 100%; height: 160px;">' +
-                            '<div style="display: table-cell; vertical-align: middle; width: 100%;">' +
-                                '<i class="iconfont icon-folder-open" style="font-size: 32px; opacity: 0.6; display: block; margin-bottom: 10px;"></i>' +
-                                '<p class="mb-1 small">该分类下暂无域名</p>' +
-                                '<small class="opacity-75" style="display: block; margin-bottom: 15px;">在此分类下添加域名</small>' +
-                                '<button class="btn btn-primary btn-sm add-domain-to-category" data-category-id="' + categoryData.id + '" data-category-name="' + categoryData.name + '">' +
-                                    '<i class="iconfont icon-jia" style="color: white;"></i> <span style="color: white;">添加域名</span>' +
-                                '</button>' +
-                            '</div>' +
+                    emptyMessage.className = 'col-12';
+                    emptyMessage.innerHTML =
+                        '<div class="empty-state">' +
+                            '<i class="iconfont icon-folder-open"></i>' +
+                            '<p>该分类下暂无域名</p>' +
+                            '<button class="btn btn-action add-domain-to-category" data-category-id="' + categoryData.id + '" data-category-name="' + categoryData.name + '"><i class="iconfont icon-jia"></i><span>添加域名</span></button>' +
                         '</div>';
                     domainsRow.appendChild(emptyMessage);
                     return; // 跳过域名卡片创建
@@ -3103,21 +2942,15 @@ const getHTMLContent = (title) => `
                     
                     // 状态标签逻辑
                     let statusClass = 'safe';
-                    let statusText = '<i class="iconfont icon-circle-check"></i> 正常';
-                    let statusBadge = 'success';
-                    
-                    // 进度条颜色逻辑（先初始化，后面根据百分比设置）
-                    let progressColor = 'rgba(0, 255, 76, 0.9)'; // 默认绿色
+                    let statusText = '正常';
                     
                     // 设置状态标签
                     if (daysLeft <= 0) {
                         statusClass = 'expired';
-                        statusText = '<i class="iconfont icon-triangle-exclamation"></i> 已过期';
-                        statusBadge = 'danger';
+                        statusText = '已过期';
                     } else if (daysLeft <= 30) {  // 修改为固定30天，按需求调整
                         statusClass = 'warning';
-                        statusText = '<i class="iconfont icon-bullhorn"></i> 即将到期';
-                        statusBadge = 'warning';
+                        statusText = '即将到期';
                     }
                     
                     // 计算域名有效期的百分比进度
@@ -3185,57 +3018,15 @@ const getHTMLContent = (title) => `
                     if (progressPercent < 0) progressPercent = 0;
                     if (progressPercent > 100) progressPercent = 100;
                     
-                    // 根据百分比设置进度条颜色
-                    if (progressPercent < 10) {
-                        progressColor = 'rgba(231, 18, 64, 0.9)'; // 小于10%显示红色
-                    } else if (progressPercent < 30) {
-                        progressColor = 'rgba(255, 208, 0, 0.9)'; // 10%-30%显示黄色
-                    } else {
-                        progressColor = 'rgba(0, 255, 76, 0.9)'; // 大于30%显示绿色
-                    }
-                    
-                    // 创建圆环进度条样式
-                    let progressCircleHtml = '';
-                    
-                    // 使用SVG实现圆环进度条
-                    const radius = 36; // 再次增加圆环半径
-                    const circumference = 2 * Math.PI * radius; // 圆环周长
-                    const offset = circumference - (progressPercent / 100) * circumference; // 计算偏移量
-                    
-                    // 创建SVG圆环进度条，增加SVG尺寸
-                    const svgSize = 85; // 再次增加SVG容器大小
-                    const svgCenter = svgSize / 2; // 居中
-                    
-                    // SVG圆环和百分比分开处理
-                    const percentText = progressPercent + '%';
-                    
-                    if (daysLeft <= 0) {
-                        // 已过期域名显示简化的进度条，但保留0%文本
-                        progressCircleHtml = 
-                            '<div style="position:relative; width:' + svgSize + 'px; height:' + svgSize + 'px;">' +
-                            '<svg class="progress-ring" width="' + svgSize + '" height="' + svgSize + '" viewBox="0 0 ' + svgSize + ' ' + svgSize + '">' +
-                            '<circle class="progress-ring-circle-bg" stroke="#f5f5f5" stroke-width="6" fill="transparent" r="' + radius + '" cx="' + svgCenter + '" cy="' + svgCenter + '"/>' +
-                            '</svg>' +
-                            '<div style="position:absolute; top:0; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; z-index:9999;">' +
-                            '<span class="progress-percent-text">0%</span>' +
-                            '</div>' +
-                            '</div>';
-                    } else {
-                        // 正常域名显示完整进度条
-                        progressCircleHtml = 
-                            '<div style="position:relative; width:' + svgSize + 'px; height:' + svgSize + 'px;">' +
-                            '<svg class="progress-ring" width="' + svgSize + '" height="' + svgSize + '" viewBox="0 0 ' + svgSize + ' ' + svgSize + '">' +
-                            '<circle class="progress-ring-circle-bg" stroke="#f5f5f5" stroke-width="6" fill="transparent" r="' + radius + '" cx="' + svgCenter + '" cy="' + svgCenter + '"/>' +
-                            '<circle class="progress-ring-circle" stroke="' + progressColor + '" stroke-width="6" fill="transparent" ' +
-                            'stroke-dasharray="' + circumference + ' ' + circumference + '" ' +
-                            'style="stroke-dashoffset:' + offset + 'px;" ' +
-                            'r="' + radius + '" cx="' + svgCenter + '" cy="' + svgCenter + '"/>' +
-                            '</svg>' +
-                            '<div style="position:absolute; top:0; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; z-index:9999;">' +
-                            '<span class="progress-percent-text">' + percentText + '</span>' +
-                            '</div>' +
-                            '</div>';
-                    }
+                    // 剩余天数与有效期进度
+                    const expiryDaysText = daysLeft >= 0 ? daysLeft : Math.abs(daysLeft);
+                    const expiryUnitText = daysLeft > 0 ? '天后到期' : (daysLeft === 0 ? '今天到期' : '天前已过期');
+                    const expiryProgressHtml =
+                        '<div class="expiry-track" role="img" aria-label="有效期剩余 ' + progressPercent + '%">' +
+                        '<span class="expiry-fill" style="width:' + progressPercent + '%"></span>' +
+                        '<span class="expiry-tick expiry-tick-10"></span>' +
+                        '<span class="expiry-tick expiry-tick-30"></span>' +
+                        '</div>';
                     
                     // 准备通知信息和上次续期信息
                     let infoHtml = '';
@@ -3259,83 +3050,66 @@ const getHTMLContent = (title) => `
                     // 生成价格信息HTML
                     let priceHtml = '';
                     if (domain.price && domain.price.value !== null && domain.price.value !== undefined && domain.price.value !== '') {
-                        priceHtml = ' <span class="text-white-50">(' + domain.price.currency + domain.price.value + 
-                        '/' + (domain.price.unit === 'year' ? '年' : domain.price.unit === 'month' ? '月' : '日') + 
-                        ')</span>';
+                        priceHtml = domain.price.currency + domain.price.value +
+                        '/' + (domain.price.unit === 'year' ? '年' : domain.price.unit === 'month' ? '月' : '日');
                     }
+                    const renewCycleText = domain.renewCycle
+                        ? domain.renewCycle.value + (domain.renewCycle.unit === 'year' ? ' 年' : domain.renewCycle.unit === 'month' ? ' 月' : ' 天')
+                        : '1 年';
+                    const noteDotColor = domain.noteColor === 'tag-green' ? 'var(--safe)' :
+                        domain.noteColor === 'tag-red' ? 'var(--danger)' :
+                        domain.noteColor === 'tag-yellow' ? 'var(--warn)' :
+                        domain.noteColor === 'tag-purple' ? '#9d8fd0' :
+                        domain.noteColor === 'tag-pink' ? '#c98ab4' :
+                        domain.noteColor === 'tag-indigo' ? '#8f9bd8' :
+                        domain.noteColor === 'tag-gray' ? 'var(--text-3)' : 'var(--accent)';
                     
-                                    const cardHtml = '<div class="card domain-card ' + statusClass + ' mb-2">' +
-                '<div class="card-header">' +
-                '<span class="status-dot ' + statusClass + '"></span>' +
-                '<div class="domain-header">' +
-                (domain.customNote && domain.customNote.trim() !== '' ? 
-                    // 有备注时的布局 - 标签在域名下方
-                    '<div class="domain-name-container" style="display: flex; flex-direction: column; justify-content: flex-start; height: 100%;">' +
-                    '<h5 class="mb-0 domain-title" style="word-break: break-all;"><span class="domain-text" style="line-height: var(--domain-line-height);">' + domain.name + '</span></h5>' +
-                    '<div class="spacer" style="height: var(--domain-note-spacing);"></div>' +
-                    '<div class="domain-meta">' +
-                                                    '<span class="text-info ' + (domain.noteColor || 'tag-blue') + '" style="background-color: ' + 
-                                (domain.noteColor === 'tag-blue' ? '#3B82F6' : 
-                                domain.noteColor === 'tag-green' ? '#10B981' :
-                                domain.noteColor === 'tag-red' ? '#EF4444' : 
-                                domain.noteColor === 'tag-yellow' ? '#F59E0B' :
-                                domain.noteColor === 'tag-purple' ? '#8B5CF6' :
-                                domain.noteColor === 'tag-pink' ? '#EC4899' :
-                                domain.noteColor === 'tag-indigo' ? '#6366F1' :
-                                domain.noteColor === 'tag-gray' ? '#6B7280' : '#3B82F6') + 
-                                ' !important">' + domain.customNote + '</span>' +
-                    '</div>' +
-                    '</div>'
-                    : 
-                    // 无备注时的布局 - 保持与有备注布局相同的结构，只是没有备注标签
-                    '<div class="domain-name-container" style="display: flex; flex-direction: column; justify-content: flex-start; height: 100%;">' +
-                    '<h5 class="mb-0 domain-title" style="word-break: break-all;"><span class="domain-text" style="line-height: var(--domain-line-height);">' + domain.name + '</span></h5>' +
-                    '<div class="spacer" style="height: var(--domain-note-spacing);"></div>' +
-                    '<div class="domain-meta"></div>' +
-                    '</div>'
-                ) +
-                '</div>' +
-                        '<div class="domain-status">' +
-                        '<span class="badge bg-' + statusBadge + '">' + statusText + '</span>' +
-                        '<button class="btn btn-sm btn-link toggle-details" data-bs-toggle="collapse" data-bs-target="#details-' + domain.id + '" aria-expanded="true" aria-controls="details-' + domain.id + '">' +
-                        '<span class="toggle-icon-container">' +
-                        '<i class="iconfont icon-angle-down toggle-icon"></i>' +
-                        '</span>' +
-                        '</button>' +
-                        '</div>' +
-                        '</div>' +
-                        '<div class="collapse show" id="details-' + domain.id + '">' +
-                        '<div class="card-body pb-2">' +
-                        '<div class="d-flex justify-content-between align-items-start mb-2" style="position: relative;">' +
-                        '<div class="flex-grow-1" style="padding-right: 95px; min-width: 0;">' +
-                        (domain.registrar ? '<p class="card-text mb-1" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; display: block;"><i class="iconfont icon-house-chimney"></i><strong>注册厂商:</strong> ' + domain.registrar + '</p>' : '') +
-                        (domain.registrationDate ? '<p class="card-text mb-1 text-nowrap" style="overflow: hidden; text-overflow: ellipsis;"><i class="iconfont icon-calendar-days"></i><strong>注册时间:</strong>' + formatDate(domain.registrationDate) + '</p>' : '') +
-                        '<p class="card-text mb-1 text-nowrap" style="overflow: hidden; text-overflow: ellipsis;"><i class="iconfont icon-rili"></i><strong>到期日期:</strong>' + formatDate(domain.expiryDate) + '</p>' +
-                        '<p class="card-text mb-1 text-nowrap" style="overflow: hidden; text-overflow: ellipsis;"><i class="iconfont icon-repeat"></i><strong>续期周期:</strong>' + 
-                        (domain.renewCycle ? domain.renewCycle.value + ' ' + 
-                        (domain.renewCycle.unit === 'year' ? '年' : 
-                         domain.renewCycle.unit === 'month' ? '月' : '天') : '1 年') + 
-                        priceHtml + '</p>' +
-                        '<p class="card-text mb-0 text-nowrap" style="overflow: hidden; text-overflow: ellipsis;"><i class="iconfont icon-hourglass-start"></i><strong>剩余天数:</strong>' + (daysLeft > 0 ? daysLeft + ' 天 <span class="text-white-50">(' + formatDaysToYMD(daysLeft) + ')</span>' : '已过期') + '</p>' +
-                        '</div>' +
-                        '<div class="progress-circle-container">' +
-                        '<div class="progress-circle">' +
-                        progressCircleHtml +
-                        '</div>' +
-                        '</div>' +
-                        '</div>' +
-                        (infoHtml ? '<div class="domain-info mb-2">' + infoHtml + '</div>' : '') +
-                        '<div class="domain-actions">' +
-                        '<button class="btn btn-sm btn-primary edit-domain" data-id="' + domain.id + '" title="编辑域名"><i class="iconfont icon-pencil"></i> 编辑</button>' +
-                        '<button class="btn btn-sm btn-success renew-domain" data-id="' + domain.id + '" data-name="' + domain.name + '" data-expiry="' + domain.expiryDate + '" title="续期域名"><i class="iconfont icon-arrows-rotate"></i> 续期</button>' +
-                        '<button class="btn btn-sm btn-info test-domain-notify" data-id="' + domain.id + '" title="测试通知"><i class="iconfont icon-paper-plane"></i> 测试</button>' +
-                        (domain.renewLink ? 
-                        '<a href="' + domain.renewLink + '" target="_blank" class="btn btn-sm btn-warning" title="前往续期页面"><i class="iconfont icon-link"></i> 链接</a>' : 
-                        '<button class="btn btn-sm btn-secondary" disabled title="未设置续期链接"><i class="iconfont icon-link"></i> 链接</button>') +
-                        '<button class="btn btn-sm btn-danger delete-domain" data-id="' + domain.id + '" data-name="' + domain.name + '" title="删除域名"><i class="iconfont icon-shanchu"></i> 删除</button>' +
-                        '</div>' +
-                        '</div>' +
-                        '</div>' +
+                    const cardHtml =
+                        '<div class="card domain-card ' + statusClass + '">' +
+                            '<div class="card-header">' +
+                                '<div class="domain-header">' +
+                                    '<h5 class="domain-title"><span class="domain-text">' + domain.name + '</span></h5>' +
+                                    (domain.customNote && domain.customNote.trim() !== ''
+                                        ? '<span class="domain-note"><i style="background-color:' + noteDotColor + '"></i>' + domain.customNote + '</span>'
+                                        : '') +
+                                '</div>' +
+                                '<div class="domain-status">' +
+                                    '<span class="status-label ' + statusClass + '">' + statusText + '</span>' +
+                                    '<button class="btn btn-link toggle-details" data-bs-toggle="collapse" data-bs-target="#details-' + domain.id + '" aria-expanded="true" aria-controls="details-' + domain.id + '" aria-label="展开或收起详情">' +
+                                        '<span class="toggle-icon-container">' +
+                                            '<i class="iconfont icon-angle-down toggle-icon"></i>' +
+                                        '</span>' +
+                                    '</button>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="collapse show" id="details-' + domain.id + '">' +
+                                '<div class="card-body">' +
+                                    '<div class="expiry-summary">' +
+                                        '<span class="expiry-figure">' +
+                                            '<span class="expiry-days">' + expiryDaysText + '</span>' +
+                                            '<span class="expiry-unit">' + expiryUnitText + '</span>' +
+                                        '</span>' +
+                                        '<span class="expiry-percent">' + progressPercent + '% 周期</span>' +
+                                    '</div>' +
+                                    expiryProgressHtml +
+                                    '<dl class="facts">' +
+                                        (domain.registrar ? '<div><dt>注册厂商</dt><dd>' + domain.registrar + '</dd></div>' : '') +
+                                        (domain.registrationDate ? '<div><dt>注册时间</dt><dd>' + formatDate(domain.registrationDate) + '</dd></div>' : '') +
+                                        '<div><dt>到期日期</dt><dd>' + formatDate(domain.expiryDate) + '</dd></div>' +
+                                        '<div><dt>续期周期</dt><dd>' + renewCycleText + (priceHtml ? ' · ' + priceHtml : '') + '</dd></div>' +
+                                    '</dl>' +
+                                    (infoHtml ? '<div class="domain-info">' + infoHtml + '</div>' : '') +
+                                    '<div class="domain-actions">' +
+                                        '<button class="btn btn-sm edit-domain" data-id="' + domain.id + '" title="编辑域名"><i class="iconfont icon-pencil"></i> 编辑</button>' +
+                                        '<button class="btn btn-sm renew-domain" data-id="' + domain.id + '" data-name="' + domain.name + '" data-expiry="' + domain.expiryDate + '" title="续期域名"><i class="iconfont icon-arrows-rotate"></i> 续期</button>' +
+                                        '<button class="btn btn-sm test-domain-notify" data-id="' + domain.id + '" title="测试通知"><i class="iconfont icon-paper-plane"></i> 测试</button>' +
+                                        (domain.renewLink
+                                            ? '<a href="' + domain.renewLink + '" target="_blank" class="btn btn-sm" title="前往续期页面"><i class="iconfont icon-link"></i> 链接</a>'
+                                            : '<button class="btn btn-sm" disabled title="未设置续期链接"><i class="iconfont icon-link"></i> 链接</button>') +
+                                        '<button class="btn btn-sm delete-domain" data-id="' + domain.id + '" data-name="' + domain.name + '" title="删除域名"><i class="iconfont icon-shanchu"></i> 删除</button>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
                         '</div>';
                     domainCard.innerHTML = cardHtml;
                     
@@ -3675,7 +3449,7 @@ const getHTMLContent = (title) => `
                         document.getElementById('expiryDate').removeAttribute('readonly');
                         const expiryLabel = document.querySelector('label[for="expiryDate"]');
                         if (expiryLabel) {
-                            expiryLabel.innerHTML = '<i class="iconfont icon-calendar-days"></i> 到期日期 <span style="color: red;">*</span>';
+                            expiryLabel.innerHTML = '<i class="iconfont icon-calendar-days"></i> 到期日期 <span class="required-mark">*</span>';
                             const helpText = expiryLabel.nextElementSibling && expiryLabel.nextElementSibling.nextElementSibling;
                             if (helpText) {
                                 helpText.textContent = '根据注册时间和续期周期自动计算，可手动调整';
@@ -3832,7 +3606,7 @@ const getHTMLContent = (title) => `
                     document.getElementById('expiryDate').removeAttribute('readonly');
                     const expiryLabel = document.querySelector('label[for="expiryDate"]');
                     if (expiryLabel) {
-                        expiryLabel.innerHTML = '<i class="iconfont icon-calendar-days"></i> 到期日期 <span style="color: red;">*</span>';
+                        expiryLabel.innerHTML = '<i class="iconfont icon-calendar-days"></i> 到期日期 <span class="required-mark">*</span>';
                         const helpText = expiryLabel.nextElementSibling && expiryLabel.nextElementSibling.nextElementSibling;
                         if (helpText) {
                             helpText.textContent = '根据注册时间和续期周期自动计算，可手动调整';
@@ -3944,16 +3718,16 @@ const getHTMLContent = (title) => `
                                 '</div>' +
                                 '<div class="d-flex gap-2 ms-3">' +
                                     '<button type="button" class="btn btn-outline-light move-category-up" data-id="' + category.id + '" ' + (index === 0 ? 'disabled' : '') + ' title="上移" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; line-height: 1;">' +
-                                        '<i class="iconfont icon-shangjiantou1" style="color: white; font-size: 14px; display: block; line-height: 1; margin: 0; vertical-align: middle;"></i>' +
+                                        '<i class="iconfont icon-shangjiantou1"></i>' +
                                     '</button>' +
                                     '<button type="button" class="btn btn-outline-light move-category-down" data-id="' + category.id + '" ' + (index === userCategories.length - 1 ? 'disabled' : '') + ' title="下移" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; line-height: 1;">' +
-                                        '<i class="iconfont icon-xiajiantou1" style="color: white; font-size: 14px; display: block; line-height: 1; margin: 0; vertical-align: middle;"></i>' +
+                                        '<i class="iconfont icon-xiajiantou1"></i>' +
                                     '</button>' +
                                     '<button type="button" class="btn btn-primary edit-category" data-id="' + category.id + '" title="编辑" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; line-height: 1;">' +
-                                        '<i class="iconfont icon-pencil" style="color: white; font-size: 14px; display: block; line-height: 1; margin: 0; vertical-align: middle;"></i>' +
+                                        '<i class="iconfont icon-pencil"></i>' +
                                     '</button>' +
                                     '<button type="button" class="btn btn-outline-danger delete-category" data-id="' + category.id + '" title="删除" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; line-height: 1;">' +
-                                        '<i class="iconfont icon-shanchu" style="color: white; font-size: 14px; display: block; line-height: 1; margin: 0; vertical-align: middle;"></i>' +
+                                        '<i class="iconfont icon-shanchu"></i>' +
                                     '</button>' +
                                 '</div>' +
                             '</div>';
@@ -4074,10 +3848,10 @@ const getHTMLContent = (title) => `
                             '</div>' +
                             '<div class="d-flex gap-2">' +
                                 '<button type="button" class="btn btn-success btn-sm save-edit" data-id="' + categoryId + '">' +
-                                    '<i class="iconfont icon-check" style="color: white;"></i> <span style="color: white;">保存</span>' +
+                                    '<i class="iconfont icon-check"></i> 保存' +
                                 '</button>' +
                                 '<button type="button" class="btn btn-secondary btn-sm cancel-edit" data-id="' + categoryId + '">' +
-                                    '<i class="iconfont icon-xmark" style="color: white;"></i> <span style="color: white;">取消</span>' +
+                                    '<i class="iconfont icon-xmark"></i> 取消' +
                                 '</button>' +
                             '</div>' +
                         '</div>';
@@ -5723,13 +5497,11 @@ addEventListener('scheduled', event => {
 function addCopyrightFooter(html) {
   // 定义页脚内容和样式，只需要修改这里
   // 页脚文字大小
-  const footerFontSize = '14px';
+  const footerFontSize = '12px';
   // 页脚图标大小
-  const footerIconSize = '14px';
-  // 页脚图标颜色（使用CSS颜色值，如：#4e54c8、blue、rgba(0,0,0,0.7)等）
-  const footerIconColor = 'white';
+  const footerIconSize = '12px';
   
-  const footerContent = `<span style="color: white;">Copyright © 2025 Faiz</span> &nbsp;|&nbsp; <i class="iconfont icon-github" style="font-size: ${footerIconSize}; color: ${footerIconColor};"></i><a href="https://github.com/kamanfaiz/CF-Domain-Autocheck" target="_blank" style="color: white; text-decoration: none;">GitHub Repository</a> &nbsp;|&nbsp; <i class="iconfont icon-book" style="font-size: ${footerIconSize}; color: ${footerIconColor};"></i><a href="https://blog.faiz.hidns.co/" target="_blank" style="color: white; text-decoration: none;">Faiz博客</a>`;
+  const footerContent = `<span>Copyright © 2025 Faiz</span><span class="footer-sep">·</span><a href="https://github.com/kamanfaiz/CF-Domain-Autocheck" target="_blank"><i class="iconfont icon-github"></i>GitHub</a><span class="footer-sep">·</span><a href="https://blog.faiz.hidns.co/" target="_blank"><i class="iconfont icon-book"></i>Faiz博客</a>`;
   
   const bodyEndIndex = html.lastIndexOf('</body>');
   
@@ -5751,49 +5523,39 @@ function addCopyrightFooter(html) {
         }
         #copyright-footer {
           flex-shrink: 0;
-          text-align: center;
-          padding: 10px;
-          font-size: ${footerFontSize};
-          border-top: 1px solid rgba(255, 255, 255, 0.18);
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: center;
+          gap: 6px 12px;
+          padding: 20px 16px 28px;
           margin-top: auto;
-          background-color: rgba(0, 0, 0, 0.2);
-          backdrop-filter: blur(5px);
-          -webkit-backdrop-filter: blur(5px);
-          color: white;
-          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          font-size: ${footerFontSize};
+          color: #7f8a94;
+          background: transparent;
+          border-top: 1px solid rgba(226, 235, 242, 0.07);
         }
-        
-        /* 移动端页脚响应式缩放 */
-        @media (max-width: 768px) {
-          #copyright-footer {
-            font-size: 12px;
-            padding: 8px 5px;
-          }
+
+        #copyright-footer a {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          color: #9ba6af;
+          text-decoration: none;
+          transition: color 0.15s ease;
         }
-        
-        @media (max-width: 480px) {
-          #copyright-footer {
-            font-size: 10px;
-            padding: 6px 3px;
-          }
-          
-          #copyright-footer .iconfont {
-            font-size: 10px !important;
-          }
+
+        #copyright-footer a:hover {
+          color: #e7ebef;
         }
-        
-        @media (max-width: 320px) {
-          #copyright-footer {
-            font-size: 9px;
-            padding: 5px 2px;
-          }
-          
-          #copyright-footer .iconfont {
-            font-size: 9px !important;
-          }
+
+        #copyright-footer .iconfont {
+          font-size: ${footerIconSize};
+          margin: 0;
+        }
+
+        #copyright-footer .footer-sep {
+          color: #3a434b;
         }
       </style>
       
@@ -5829,7 +5591,7 @@ function addCopyrightFooter(html) {
   
   // 如果没找到</body>标签，就直接添加到HTML末尾
   const footerHtml = `
-    <div style="text-align: center; padding: 10px; font-size: ${footerFontSize}; margin-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.18); background-color: rgba(0, 0, 0, 0.2); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+    <div style="text-align: center; padding: 20px 16px; font-size: ${footerFontSize}; color: #7f8a94;">
       ${footerContent}
     </div>
   `;
@@ -5870,245 +5632,311 @@ function getSetupHTML() {
     <link rel="stylesheet" href="${ICONFONT_CSS}">
     <script src="${ICONFONT_JS}"></script>
     <style>
+        :root {
+            --bg: #0e1114;
+            --surface: #15191d;
+            --surface-2: #1b2025;
+            --surface-3: #232a30;
+            --line: rgba(226, 235, 242, 0.07);
+            --line-strong: rgba(226, 235, 242, 0.14);
+            --text: #e7ebef;
+            --text-2: #9ba6af;
+            --text-3: #7f8a94;
+            --accent: #8fb3f5;
+            --safe: #79b98a;
+            --danger: #d97f7f;
+            --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg);
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #333;
+            color: var(--text);
             line-height: 1.6;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
         }
-        
+
         .setup-container {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-            padding: 40px;
-            max-width: 800px;
-            width: 90%;
-            margin: 20px;
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 48px 24px 64px;
         }
-        
+
         .setup-header {
-            text-align: center;
-            margin-bottom: 40px;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--line);
         }
-        
+
         .setup-header .iconfont {
-            font-size: 64px;
-            color: #272830;
-            margin-bottom: 16px;
-            display: block;
+            display: none;
         }
-        
+
         .setup-header h1 {
-            color: #2c3e50;
-            font-size: 28px;
-            margin-bottom: 8px;
+            font-size: 22px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            margin-bottom: 6px;
         }
-        
+
         .setup-header p {
-            color: #7f8c8d;
-            font-size: 16px;
+            color: var(--text-3);
+            font-size: 13px;
         }
-        
+
         .step {
-            margin-bottom: 30px;
-            padding: 24px;
-            border: 1px solid #e1e8ed;
+            margin-bottom: 16px;
+            padding: 20px 24px;
+            border: 1px solid var(--line);
             border-radius: 12px;
-            background: #f8fafc;
+            background-color: var(--surface);
         }
-        
+
         .step-title {
             display: flex;
             align-items: center;
-            font-size: 18px;
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 16px;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 12px;
         }
-        
+
         .step-number {
-            background: #667eea;
-            color: white;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 14px;
-            font-weight: bold;
-            margin-right: 12px;
+            flex: none;
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--line-strong);
+            border-radius: 6px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-2);
         }
-        
+
+        .step-title .iconfont {
+            display: none;
+        }
+
         .step-content {
-            color: #555;
-            line-height: 1.7;
+            color: var(--text-2);
+            font-size: 13px;
+            line-height: 1.75;
         }
-        
+
+        .step-content ol {
+            margin: 10px 0 0 18px;
+        }
+
+        .step-content li {
+            margin-bottom: 2px;
+        }
+
+        .step-content strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .step-content code,
+        .config-table code {
+            padding: 2px 6px;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--text);
+            background-color: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+        }
+
         .code-block {
-            background: #2c3e50;
-            color: #ecf0f1;
-            padding: 16px;
+            background-color: #0b0e11;
+            color: var(--text-2);
+            padding: 12px 14px;
+            border: 1px solid var(--line);
             border-radius: 8px;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 14px;
-            margin: 12px 0;
+            font-family: var(--mono);
+            font-size: 12px;
+            margin: 10px 0;
             overflow-x: auto;
         }
-        
+
         .config-table {
             width: 100%;
             border-collapse: collapse;
-            margin: 16px 0;
+            margin: 12px 0;
+            font-size: 12px;
         }
-        
+
         .config-table th,
         .config-table td {
-            padding: 12px;
+            padding: 10px 12px;
             text-align: left;
-            border-bottom: 1px solid #e1e8ed;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
         }
-        
+
         .config-table th {
-            background: #f1f3f4;
-            font-weight: 600;
-            color: #2c3e50;
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--text-3);
+            background-color: transparent;
         }
-        
-        .config-table code {
-            background: #f1f3f4;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 13px;
+
+        .config-table td {
+            color: var(--text-2);
         }
-        
+
+        .config-table td:nth-child(2) {
+            color: var(--text-3);
+        }
+
+        .config-table tr:last-child td {
+            border-bottom: 0;
+        }
+
         .check-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
             width: 100%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 16px 24px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 30px;
-            text-decoration: none;
-            display: inline-block;
-            text-align: center;
-        }
-        
-        .check-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-            color: white;
-            text-decoration: none;
-        }
-        
-        .check-button:active {
-            transform: translateY(0);
-        }
-        
-        .check-button:disabled {
-            background: #bdc3c7;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-        
-        .status-message {
-            margin-top: 20px;
-            padding: 16px;
-            border-radius: 8px;
+            margin-top: 24px;
+            padding: 11px 20px;
+            font-family: inherit;
+            font-size: 14px;
             font-weight: 500;
+            color: #10151a;
+            background-color: #e7ebef;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .check-button:hover {
+            background-color: #f7f9fa;
+        }
+
+        .check-button:focus-visible {
+            outline: 2px solid rgba(143, 179, 245, 0.65);
+            outline-offset: 2px;
+        }
+
+        .check-button:disabled {
+            background-color: var(--surface-3);
+            color: var(--text-3);
+            cursor: default;
+        }
+
+        .status-message {
             display: none;
+            margin-top: 14px;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-2);
+            background-color: var(--surface);
         }
-        
+
         .status-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            border-color: rgba(121, 185, 138, 0.4);
+            color: var(--safe);
         }
-        
+
         .status-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            border-color: rgba(217, 127, 127, 0.4);
+            color: var(--danger);
         }
-        
+
         .status-loading {
-            background: #d1ecf1;
-            color: #0c5460;
-            border: 1px solid #bee5eb;
+            color: var(--text-3);
         }
-        
+
         .loading-spinner {
-      display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 2px solid #ffffff;
-      border-radius: 50%;
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
             border-top-color: transparent;
-            animation: spin 1s ease-in-out infinite;
+            animation: spin 1s linear infinite;
             margin-right: 8px;
         }
-        
+
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
-        
+
         .iconfont {
-            font-size: 20px;
-            margin-right: 8px;
+            font-size: 14px;
+            margin-right: 4px;
         }
-        
-        @media (max-width: 768px) {
+
+        @media (max-width: 640px) {
             .setup-container {
-                padding: 24px;
-                margin: 10px;
+                padding: 28px 16px 40px;
             }
-            
+
             .setup-header h1 {
-                font-size: 24px;
+                font-size: 20px;
             }
-            
+
+            .step {
+                padding: 16px;
+            }
+
             .code-block {
-                font-size: 12px;
-                padding: 12px;
+                font-size: 11px;
+                padding: 10px 12px;
             }
-    }
-  </style>
+
+            .config-table {
+                font-size: 11px;
+            }
+
+            .config-table th,
+            .config-table td {
+                padding: 8px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
 <body>
   <div class="setup-container">
         <div class="setup-header">
-            <i class="iconfont icon-jiankong-zichanjiankong"></i>
-            <h1>欢迎使用域名到期监控系统</h1>
-            <p>首次使用需要进行简单配置，请按照以下步骤完成初始化</p>
+            <h1>初始化配置</h1>
+            <p>完成下面两步后即可开始监控域名</p>
     </div>
     
     <div class="step">
             <div class="step-title">
                 <span class="step-number">1</span>
-                <i class="iconfont icon-database"></i>
-                绑定 KV 存储空间 (必需)
+                绑定 KV 存储空间
             </div>
             <div class="step-content">
                 <p>在 Cloudflare Workers 控制台中为您的 Worker 绑定 KV 存储空间：</p>
-                <ol style="margin: 12px 0 12px 20px;">
+                <ol>
                     <li>进入 Cloudflare 控制台 → Workers & Pages</li>
                     <li>找到您的 Worker 项目，点击进入</li>
                     <li>转到 "设置" → "变量"</li>
@@ -6123,8 +5951,7 @@ function getSetupHTML() {
     <div class="step">
             <div class="step-title">
                 <span class="step-number">2</span>
-                <i class="iconfont icon-setting"></i>
-                配置环境变量 (可选)
+                配置环境变量
             </div>
             <div class="step-content">
                 <p>根据需要在 "设置" → "变量" → "环境变量" 中添加以下配置：</p>
@@ -6179,7 +6006,7 @@ function getSetupHTML() {
                         </tr>
                     </tbody>
                 </table>
-                <p><strong>注意：</strong>环境变量配置后需要重新部署 Worker 才能生效。</p>
+                <p><strong>注意</strong>：环境变量配置后需要重新部署 Worker 才能生效。</p>
             </div>
         </div>
         
